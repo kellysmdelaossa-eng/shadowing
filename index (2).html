@@ -1,0 +1,3328 @@
+<!DOCTYPE html>
+<html lang="es-419">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="vitals">
+  <title>Estudio de Shadowing en Inglés — Práctica Diaria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@300..900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Vitals palette */
+      --background: #ffffff;
+      --surface-container-low: #f1f7f8;
+      --surface-container: #e3f1f3;
+      --surface-container-high: #d5e9ec;
+
+      --on-surface: #1b2b33;
+      --on-surface-variant: #46585f;
+
+      --outline: #7b9198;
+      --outline-variant: #d5e3e5;
+
+      --primary: #0f7c8a;
+      --primary-hover: #0b636e;
+      --on-primary: #ffffff;
+      --primary-container: #e3f1f3;
+      --on-primary-container: #0a5560;
+      --secondary: #1d5e3a;
+      --tertiary: #2e7d4f;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      --data-1: #0f7c8a;
+      --data-2: #2e7d4f;
+      --data-3: #b86e00;
+      --data-4: #5c5fb0;
+      --data-context: #b8c7ca;
+
+      /* Fonts */
+      --font-headline: 'Figtree', sans-serif;
+      --font-body: 'Atkinson Hyperlegible', sans-serif;
+      --font-label: 'Figtree', sans-serif;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 0.875rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --top-bar: 6px solid var(--primary);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --card-lift: 0 1px 2px rgb(27 43 51 / 0.05), 0 6px 16px rgb(27 43 51 / 0.05);
+
+      /* Shared semantic & derived surface tokens */
+      --positive: var(--tertiary);
+      --warning: var(--data-3);
+      --focus: var(--primary);
+      --chip-ok-bg: color-mix(in srgb, var(--tertiary) 14%, var(--background));
+      --chip-warn-bg: color-mix(in srgb, var(--data-3) 14%, var(--background));
+      --chip-alert-bg: color-mix(in srgb, var(--error) 10%, var(--background));
+      --word-ok-bg: color-mix(in srgb, var(--tertiary) 12%, var(--background));
+      --word-ok-border: color-mix(in srgb, var(--tertiary) 36%, var(--background));
+      --word-warn-bg: color-mix(in srgb, var(--data-3) 12%, var(--background));
+      --word-warn-border: color-mix(in srgb, var(--data-3) 40%, var(--background));
+      --word-err-bg: color-mix(in srgb, var(--error) 9%, var(--background));
+      --word-err-border: color-mix(in srgb, var(--error) 35%, var(--background));
+      --warn-ink: #7d4900;
+      --recording-ring: color-mix(in srgb, var(--error) 22%, transparent);
+      --focus-ring: color-mix(in srgb, var(--primary) 26%, transparent);
+
+      /* Focused Tool type scale */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page {
+      border-top: var(--top-bar);
+      min-height: 100dvh;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-sm);
+    }
+
+    .header-copy {
+      max-width: 65ch;
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      letter-spacing: -0.015em;
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .lede {
+      font-size: var(--subhead-size);
+      line-height: 1.55;
+      color: var(--on-surface-variant);
+      max-width: 60ch;
+      margin: var(--space-sm) 0 0 0;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Status cards & key figures */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .status-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: border-color var(--dur-short) var(--ease-out);
+    }
+    .status-card[data-status="ok"] { border-left-color: var(--tertiary); }
+    .status-card[data-status="warn"] { border-left-color: var(--data-3); }
+    .status-card[data-status="alert"] { border-left-color: var(--error); }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .kpi-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: clamp(1.5rem, 1.25rem + 0.9vw, 1.95rem);
+      line-height: 1.1;
+      letter-spacing: -0.015em;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0 0 0;
+    }
+
+    .kpi-caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .kpi-caption[data-tone="ok"] { color: var(--secondary); font-weight: 700; }
+    .kpi-caption[data-tone="alert"] { color: var(--error); font-weight: 700; }
+
+    /* Chips */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--chip-ok-bg);
+      color: var(--secondary);
+      white-space: nowrap;
+    }
+    .chip[data-status="info"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .chip[data-status="warn"] {
+      background: var(--chip-warn-bg);
+      color: var(--warn-ink);
+    }
+    .chip[data-status="alert"] {
+      background: var(--chip-alert-bg);
+      color: var(--error);
+    }
+
+    /* Progress bar with Vitals target band */
+    .target-meter {
+      margin-top: var(--space-xs);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .meter-track {
+      position: relative;
+      height: 10px;
+      background: var(--surface-container);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .meter-target-band {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 66.67%;
+      width: 33.33%;
+      background: color-mix(in srgb, var(--tertiary) 22%, transparent);
+      border-left: 1px dashed var(--tertiary);
+    }
+    .meter-fill {
+      position: relative;
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .meter-fill[data-reached="true"] {
+      background: var(--tertiary);
+    }
+    .meter-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Main workspace layout */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.38fr) minmax(0, 0.88fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .section-sub {
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      line-height: 1.2;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container-low);
+    }
+
+    .btn-ghost {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+
+    .btn-record {
+      background: var(--background);
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+    .btn-record:hover:not(:disabled) {
+      background: var(--surface-container-low);
+      border-color: var(--primary);
+    }
+    .btn-record[data-recording="true"] {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+      box-shadow: 0 0 0 4px var(--recording-ring);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.875rem;
+    }
+
+    .btn-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Form controls */
+    .control-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      line-height: 1.4;
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .select {
+      padding-right: var(--space-xl);
+    }
+    .textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    /* Active phrase stage */
+    .stage-box {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .stage-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .phrase-nav {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .phrase-counter {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      padding: 0 var(--space-xs);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .phrase-words {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: baseline;
+      padding: var(--space-sm) 0;
+    }
+
+    .word-token {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0.3rem 0.55rem;
+      border-radius: var(--rounded);
+      border: 1px solid transparent;
+      background: var(--background);
+      font-family: var(--font-body);
+      font-size: clamp(1.2rem, 1.05rem + 0.55vw, 1.55rem);
+      line-height: 1.35;
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .word-token:hover {
+      background: var(--surface-container);
+      border-color: var(--outline);
+    }
+    .word-token[data-speaking="true"] {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-primary-container);
+      transform: translateY(-2px);
+    }
+    .word-token[data-eval="ok"] {
+      background: var(--word-ok-bg);
+      border-color: var(--word-ok-border);
+      color: var(--secondary);
+    }
+    .word-token[data-eval="warn"] {
+      background: var(--word-warn-bg);
+      border-color: var(--word-warn-border);
+      color: var(--warn-ink);
+    }
+    .word-token[data-eval="miss"] {
+      background: var(--word-err-bg);
+      border-color: var(--word-err-border);
+      color: var(--error);
+      text-decoration: underline;
+      text-decoration-style: wavy;
+      text-underline-offset: 4px;
+    }
+
+    .word-sub {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 600;
+      line-height: 1.2;
+      margin-top: 2px;
+      color: inherit;
+    }
+
+    .phrase-helper {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-sm);
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+    }
+
+    .stage-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .cadence-banner {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .cadence-banner[hidden] { display: none; }
+
+    /* Transcript & Word-by-Word Feedback */
+    .feedback-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .feedback-card[data-status="ok"] { border-left-color: var(--tertiary); }
+    .feedback-card[data-status="warn"] { border-left-color: var(--data-3); }
+    .feedback-card[data-status="alert"] { border-left-color: var(--error); }
+
+    .feedback-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .feedback-score {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.35rem;
+      font-variant-numeric: tabular-nums;
+      margin: 0;
+    }
+
+    .transcript-box {
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      font-size: 0.9375rem;
+    }
+    .transcript-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+    }
+
+    .word-breakdown {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .word-detail {
+      border: 1px solid var(--outline-variant);
+      border-left: 3px solid var(--tertiary);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .word-detail[data-eval="warn"] { border-left-color: var(--data-3); }
+    .word-detail[data-eval="miss"] { border-left-color: var(--error); }
+    .word-detail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+      font-weight: 700;
+    }
+    .word-detail-note {
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Callout for fallback / errors */
+    .callout {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      font-size: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .callout[data-tone="alert"] {
+      background: var(--chip-alert-bg);
+      color: var(--error);
+      border-left-color: var(--error);
+    }
+    .callout[hidden] { display: none; }
+
+    /* Manual / fallback practice drawer */
+    .fallback-panel {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    /* Tabs (for Pack Library / AI Studio / Custom Text) */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      padding: var(--space-sm) var(--space-xs);
+      min-height: 44px;
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+    }
+    .tab-btn[aria-selected="true"] {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .tab-panel[hidden] { display: none; }
+    .tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .stack-sm {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .stack-sm[hidden] { display: none; }
+    .no-margin { margin: 0; }
+
+    /* Pack cards list */
+    .pack-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .pack-item {
+      width: 100%;
+      text-align: left;
+      background: var(--background);
+      border: var(--card-border);
+      border-left: 4px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .pack-item:hover {
+      background: var(--surface-container-low);
+      border-color: var(--outline);
+    }
+    .pack-item[data-active="true"] {
+      background: var(--surface-container-low);
+      border-color: var(--primary);
+      border-left-color: var(--primary);
+    }
+    .pack-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .pack-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .pack-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Phrase queue list inside studio */
+    .phrase-queue {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .queue-row {
+      width: 100%;
+      text-align: left;
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .queue-row:hover { background: var(--surface-container-low); }
+    .queue-row[data-active="true"] {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+    .queue-text {
+      font-size: 0.9rem;
+      color: var(--on-surface);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Weekly chart & history table */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .chart-wrap {
+      min-height: 210px;
+      width: 100%;
+    }
+    .chart-svg {
+      width: 100%;
+      height: 210px;
+      display: block;
+      overflow: visible;
+    }
+    .range-band {
+      fill: var(--tertiary);
+      fill-opacity: 0.12;
+      stroke: none;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th {
+      text-align: left;
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      background: var(--surface-container-low);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: middle;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .empty-state {
+      padding: var(--space-lg);
+      background: var(--surface-container-low);
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded);
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+    }
+
+    .inline-note {
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--outline-variant);
+      border: 0;
+      margin: 0;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: var(--on-surface);
+    }
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    .footer-note {
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    /* Container queries for component adaptation */
+    .panel-container { container-type: inline-size; }
+    @container (max-width: 460px) {
+      .stage-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+      .stage-actions .btn {
+        width: 100%;
+      }
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 960px) {
+      .workspace-grid,
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .panel {
+        padding: var(--space-md);
+      }
+      .stage-box {
+        padding: var(--space-md);
+      }
+      .app-header {
+        align-items: flex-start;
+      }
+      .header-actions {
+        width: 100%;
+      }
+      .header-actions .btn {
+        flex: 1 1 auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <main class="page-grid">
+      <header class="app-header">
+        <div class="header-copy">
+          <p class="kicker">Prototipo autónomo · Voz, reconocimiento e IA</p>
+          <h1 class="title">Estudio de Shadowing en Inglés</h1>
+          <p class="lede">
+            Escucha frases dictadas en inglés natural, repítelas en voz alta y revisa tu pronunciación palabra por palabra con sesiones cortas pensadas para cumplir al menos 10 minutos al día.
+          </p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-secondary" id="btn-toggle-timer" onclick="toggleSessionTimer()">
+            <i data-lucide="timer" class="btn-icon" aria-hidden="true"></i>
+            <span id="timer-btn-label">Iniciar reloj de 10 min</span>
+          </button>
+          <button type="button" class="btn btn-ghost" onclick="exportProgress()">
+            <i data-lucide="download" class="btn-icon" aria-hidden="true"></i>
+            Exportar sesión
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-reset-all" onclick="handleResetProgress(this)">
+            Reiniciar
+          </button>
+        </div>
+      </header>
+
+      <!-- Key figures row -->
+      <section class="kpi-grid" aria-label="Resumen de práctica diaria">
+        <article class="status-card" id="kpi-card-minutes" data-status="info">
+          <div class="kpi-top">
+            <h2 class="kpi-label">Práctica de hoy</h2>
+            <span class="chip" id="chip-daily-goal" data-status="info">Meta: 10 min</span>
+          </div>
+          <p class="kpi-value" id="kpi-minutes-value">0:00 / 10:00</p>
+          <div class="target-meter" aria-label="Progreso hacia la meta diaria de 10 minutos">
+            <div class="meter-track">
+              <div class="meter-target-band" title="Zona objetivo: 10 a 15 minutos diarios"></div>
+              <div class="meter-fill" id="daily-meter-fill" data-reached="false"></div>
+            </div>
+            <div class="meter-labels">
+              <span>0 min</span>
+              <span>Objetivo 10–15 min</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="status-card" id="kpi-card-accuracy" data-status="info">
+          <div class="kpi-top">
+            <h2 class="kpi-label">Precisión palabra por palabra</h2>
+            <span class="chip" id="chip-accuracy" data-status="info">Sin intentos</span>
+          </div>
+          <p class="kpi-value" id="kpi-accuracy-value">—</p>
+          <p class="kpi-caption" id="kpi-accuracy-caption">Dicta una frase y repítela para medir tu exactitud.</p>
+        </article>
+
+        <article class="status-card" id="kpi-card-phrases" data-status="info">
+          <div class="kpi-top">
+            <h2 class="kpi-label">Frases practicadas hoy</h2>
+            <span class="chip" id="chip-streak" data-status="info">Bloque activo</span>
+          </div>
+          <p class="kpi-value" id="kpi-phrases-value">0</p>
+          <p class="kpi-caption" id="kpi-phrases-caption">0 dominadas (≥ 85% de coincidencia).</p>
+        </article>
+      </section>
+
+      <!-- Main Studio + AI Generator -->
+      <section class="workspace-grid" aria-label="Área de práctica y generación">
+        <!-- Left column: Active Shadowing Stage -->
+        <div class="panel panel-container">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title" id="active-pack-title">Cena de domingo en familia</h2>
+              <p class="section-sub" id="active-pack-meta">Texto base de muestra · Nivel A2–B1 · ~3 min por ronda</p>
+            </div>
+            <div class="phrase-nav">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="prevPhrase()" aria-label="Frase anterior">
+                <i data-lucide="chevron-left" class="btn-icon" aria-hidden="true"></i>
+                Anterior
+              </button>
+              <span class="phrase-counter" id="phrase-counter">1 / 5</span>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="nextPhrase()" aria-label="Siguiente frase">
+                Siguiente
+                <i data-lucide="chevron-right" class="btn-icon" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Voice synthesis settings -->
+          <div class="control-row">
+            <div class="field">
+              <label class="field-label" for="select-voice">Voz en inglés (Síntesis)</label>
+              <select class="select" id="select-voice" onchange="onVoiceChange(this.value)">
+                <option value="">Cargando voces disponibles…</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="select-rate">Velocidad de dictado</label>
+              <select class="select" id="select-rate" onchange="onRateChange(this.value)">
+                <option value="0.75">0.75× (Lento · articulación)</option>
+                <option value="0.9" selected>0.90× (Claro · recomendado)</option>
+                <option value="1">1.00× (Ritmo natural)</option>
+                <option value="1.15">1.15× (Fluidez rápida)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="select-mode">Modo de shadowing</label>
+              <select class="select" id="select-mode" onchange="onShadowModeChange(this.value)">
+                <option value="echo">Eco guiado (escucha y repite)</option>
+                <option value="simultaneous">Simultáneo (habla junto al audio)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Active Phrase Box -->
+          <div class="stage-box">
+            <div class="stage-meta">
+              <span class="chip" id="phrase-focus-chip" data-status="info">Toca cualquier palabra para oírla aislada</span>
+              <label class="checkbox-row">
+                <input type="checkbox" id="chk-show-translation" onchange="toggleTranslation(this.checked)">
+                <span>Mostrar guía en español</span>
+              </label>
+            </div>
+
+            <div class="phrase-words" id="phrase-words" aria-live="polite"></div>
+
+            <div class="cadence-banner" id="cadence-banner" hidden>
+              <i data-lucide="mic" class="btn-icon" aria-hidden="true"></i>
+              <span id="cadence-text">Escuchando tu repetición…</span>
+            </div>
+
+            <div class="phrase-helper">
+              <span id="phrase-translation" hidden></span>
+              <span id="phrase-tip">Consejo: mantén el ritmo continuo sin detenerte entre palabras.</span>
+            </div>
+
+            <div class="stage-actions">
+              <button type="button" class="btn btn-primary" id="btn-speak" onclick="speakCurrentPhrase()">
+                <i data-lucide="volume-2" class="btn-icon" aria-hidden="true"></i>
+                <span id="btn-speak-label">Dictar frase</span>
+              </button>
+              <button type="button" class="btn btn-record" id="btn-record" data-recording="false" onclick="toggleRecording()">
+                <i data-lucide="mic" class="btn-icon" aria-hidden="true"></i>
+                <span id="btn-record-label">Repetir en voz alta</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-eco-cycle" onclick="runGuidedEcho()">
+                <i data-lucide="repeat" class="btn-icon" aria-hidden="true"></i>
+                Dictar y grabar
+              </button>
+            </div>
+          </div>
+
+          <!-- Speech environment notice + fallback -->
+          <div class="callout" id="speech-notice" data-tone="info" hidden>
+            <strong id="speech-notice-title">Aviso de micrófono</strong>
+            <span id="speech-notice-body"></span>
+          </div>
+
+          <div class="fallback-panel">
+            <div class="section-head">
+              <div>
+                <p class="field-label no-margin">Prueba manual o simulación rápida</p>
+                <p class="inline-note">Útil si tu navegador restringe el micrófono en vista previa o si quieres probar el análisis palabra por palabra.</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="simulateSpeechAttempt()">
+                <i data-lucide="sparkles" class="btn-icon" aria-hidden="true"></i>
+                Simular repetición
+              </button>
+            </div>
+            <div class="control-row">
+              <div class="field">
+                <label class="field-label" for="input-manual-transcript">Transcripción hablada (editable)</label>
+                <input type="text" class="input" id="input-manual-transcript" placeholder="Ej. My family gather for dinner every Sunday">
+              </div>
+              <button type="button" class="btn btn-secondary" onclick="evaluateManualTranscript()">
+                Evaluar palabra por palabra
+              </button>
+            </div>
+          </div>
+
+          <!-- Word-by-word Feedback Output -->
+          <article class="feedback-card" id="feedback-card" data-status="info">
+            <div class="feedback-header">
+              <div>
+                <p class="kpi-label">Diagnóstico de pronunciación</p>
+                <h3 class="feedback-score" id="feedback-headline">Listo para evaluar tu primera frase</h3>
+              </div>
+              <div class="stage-actions">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-drill-missed" onclick="speakMissedWords()" disabled>
+                  <i data-lucide="ear" class="btn-icon" aria-hidden="true"></i>
+                  Repasar palabras fallidas
+                </button>
+              </div>
+            </div>
+
+            <div class="transcript-box" id="transcript-box">
+              <span class="transcript-label">Lo que captó el reconocimiento de voz</span>
+              <span id="recognized-text">Aún no has grabado esta frase. Pulsa «Dictar frase» y luego «Repetir en voz alta».</span>
+            </div>
+
+            <div class="legend-row" aria-label="Significado de los colores por palabra">
+              <span class="chip" data-status="ok">Bien pronunciada</span>
+              <span class="chip" data-status="warn">Aproximada (revisa terminación)</span>
+              <span class="chip" data-status="alert">Omitida o distinta</span>
+            </div>
+
+            <div class="word-breakdown" id="word-breakdown"></div>
+          </article>
+        </div>
+
+        <!-- Right column: Packs, AI Text Generator & Phrase Queue -->
+        <aside class="panel" aria-label="Biblioteca de sesiones y generador con IA">
+          <div class="tab-bar" role="tablist" aria-label="Modos de contenido">
+            <button type="button" class="tab-btn" id="tab-btn-packs" role="tab" aria-selected="true" onclick="switchRightTab('packs')">
+              Packs diarios
+            </button>
+            <button type="button" class="tab-btn" id="tab-btn-ai" role="tab" aria-selected="false" onclick="switchRightTab('ai')">
+              Generador IA
+            </button>
+            <button type="button" class="tab-btn" id="tab-btn-custom" role="tab" aria-selected="false" onclick="switchRightTab('custom')">
+              Texto propio
+            </button>
+          </div>
+
+          <!-- Tab 1: Curated Packs -->
+          <div class="tab-panel" id="tab-panel-packs" role="tabpanel">
+            <p class="inline-note">
+              Elige un bloque temático o combina varios para completar tus 10 minutos diarios de shadowing.
+            </p>
+            <div class="pack-list" id="pack-list"></div>
+          </div>
+
+          <!-- Tab 2: AI Generator (Autonomous + Optional External Endpoint) -->
+          <div class="tab-panel" id="tab-panel-ai" role="tabpanel" hidden>
+            <p class="inline-note">
+              Genera textos cortos y variados calibrados para shadowing. Funciona de inmediato con el motor integrado o conectando tu propio modelo de IA.
+            </p>
+
+            <div class="control-row">
+              <div class="field">
+                <label class="field-label" for="ai-topic">Tema del texto</label>
+                <select class="select" id="ai-topic">
+                  <option value="daily">Vida cotidiana y hogar</option>
+                  <option value="work">Reuniones y trabajo remoto</option>
+                  <option value="travel">Viajes y conversaciones</option>
+                  <option value="wellness">Salud, hábitos y cocina</option>
+                  <option value="tech">Tecnología y aprendizaje</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="ai-level">Nivel (MCER)</label>
+                <select class="select" id="ai-level">
+                  <option value="A2">A2 · Frases directas</option>
+                  <option value="B1" selected>B1 · Conversacional</option>
+                  <option value="B2">B2 · Ritmo y conectores</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="field">
+                <label class="field-label" for="ai-duration">Duración pensada</label>
+                <select class="select" id="ai-duration">
+                  <option value="4">4 frases (~3 min)</option>
+                  <option value="8">8 frases (~6 min)</option>
+                  <option value="12" selected>12 frases (~10 min · meta diaria)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="ai-focus">Enfoque de pronunciación</label>
+                <select class="select" id="ai-focus">
+                  <option value="mixed">Variado (fluidez general)</option>
+                  <option value="endings">Terminaciones -s / -ed</option>
+                  <option value="th_r">Sonidos th, r y vocales</option>
+                  <option value="linking">Enlace entre palabras</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="ai-provider">Motor de generación</label>
+              <select class="select" id="ai-provider" onchange="toggleExternalAiFields(this.value)">
+                <option value="local" selected>Motor inteligente integrado (funciona sin conexión)</option>
+                <option value="browser">IA nativa del navegador (si está disponible)</option>
+                <option value="custom_api">Endpoint API propio compatible con OpenAI (GitHub Pages)</option>
+              </select>
+            </div>
+
+            <div id="external-ai-fields" class="stack-sm" hidden>
+              <div class="field">
+                <label class="field-label" for="ai-endpoint">URL completa del endpoint (ej. tu proxy o API compatible)</label>
+                <input type="text" class="input" id="ai-endpoint" placeholder="api.openai.com/v1/chat/completions">
+              </div>
+              <div class="field">
+                <label class="field-label" for="ai-model">Nombre del modelo</label>
+                <input type="text" class="input" id="ai-model" value="gpt-4o-mini">
+              </div>
+              <div class="field">
+                <label class="field-label" for="ai-apikey">Clave API (se mantiene solo en memoria)</label>
+                <input type="password" class="input" id="ai-apikey" placeholder="sk-...">
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-primary" id="btn-generate-ai" onclick="generateAiSession()">
+              <i data-lucide="wand-2" class="btn-icon" aria-hidden="true"></i>
+              <span id="btn-generate-ai-label">Generar sesión de shadowing</span>
+            </button>
+
+            <div class="callout" id="ai-status-callout" data-tone="info" hidden>
+              <strong id="ai-status-title">Generador IA</strong>
+              <span id="ai-status-msg"></span>
+            </div>
+          </div>
+
+          <!-- Tab 3: Custom text paste -->
+          <div class="tab-panel" id="tab-panel-custom" role="tabpanel" hidden>
+            <p class="inline-note">
+              Pega cualquier párrafo en inglés (guion, artículo o diálogo). La aplicación lo dividirá automáticamente frase por frase para dictado y evaluación.
+            </p>
+            <div class="field">
+              <label class="field-label" for="custom-pack-name">Nombre de tu bloque</label>
+              <input type="text" class="input" id="custom-pack-name" value="Mi texto de práctica">
+            </div>
+            <div class="field">
+              <label class="field-label" for="custom-text-input">Frases en inglés (una por línea o separadas por punto)</label>
+              <textarea class="textarea" id="custom-text-input" placeholder="Pega aquí tus frases en inglés..."></textarea>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="loadCustomPack()">
+              <i data-lucide="list-plus" class="btn-icon" aria-hidden="true"></i>
+              Cargar texto al estudio
+            </button>
+          </div>
+
+          <hr class="divider">
+
+          <!-- Queue of sentences in active pack -->
+          <div class="stack-sm">
+            <div class="section-head">
+              <p class="kpi-label no-margin">Frases del bloque actual</p>
+              <span class="chip" id="queue-progress-chip" data-status="info">0 / 5</span>
+            </div>
+            <div class="phrase-queue" id="phrase-queue"></div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- Bottom section: 10-min Goal Chart & Attempt Log -->
+      <section class="bottom-grid" aria-label="Seguimiento de meta diaria e historial">
+        <article class="panel">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Minutos diarios frente a la meta de 10 min</h2>
+              <p class="section-sub">La franja verde indica el rango objetivo recomendado (10 a 15 minutos por día).</p>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <svg class="chart-svg" id="weekly-chart" viewBox="0 0 520 210" role="img" aria-label="Gráfico semanal de minutos de práctica frente a la meta de 10 minutos"></svg>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Historial de intentos recientes</h2>
+              <p class="section-sub">Registra cada repetición evaluada y detecta frases que conviene repetir.</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-filter-retry" onclick="toggleRetryFilter()">
+              Solo &lt; 85%
+            </button>
+          </div>
+          <div id="history-container"></div>
+        </article>
+      </section>
+
+      <footer class="footer-note">
+        <span>Compatible con GitHub Pages como archivo HTML autónomo (Web Speech API: SpeechSynthesis y SpeechRecognition).</span>
+        <span>Fuente inicial de texto de muestra: extractos de «SVID_20261228_093103_1.mp4».</span>
+      </footer>
+    </main>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. CURATED DATA & SOURCE-GROUNDED PACKS (all strings in backtick literals)
+    // =========================================================================
+    const BASE_PACKS = [
+      {
+        id: `sunday-dinner`,
+        title: `Cena de domingo en familia`,
+        subtitle: `Texto base de muestra · Nivel A2–B1 · ~3 min`,
+        level: `A2–B1`,
+        phrases: [
+          {
+            en: `My family gathers for dinner every Sunday.`,
+            es: `Mi familia se reúne a cenar todos los domingos.`,
+            tip: `Pronuncia con claridad la -s final en "gathers" (/ˈɡæðərz/).`
+          },
+          {
+            en: `My grandma arrives first with fresh bread.`,
+            es: `Mi abuela llega primero con pan fresco.`,
+            tip: `Enlaza "arrives first" y marca la fricativa /ʃ/ en "fresh".`
+          },
+          {
+            en: `The house is full of warm smiles.`,
+            es: `La casa está llena de sonrisas cálidas.`,
+            tip: `Cuida la diferencia entre "house" (/haʊs/) y "is" (/ɪz/).`
+          },
+          {
+            en: `Why did the tomato turn red today?`,
+            es: `¿Por qué se puso rojo el tomate hoy?`,
+            tip: `Entonación descendente al ser pregunta con "Why".`
+          },
+          {
+            en: `My grandma tells the same joke every Sunday.`,
+            es: `Mi abuela cuenta el mismo chiste todos los domingos.`,
+            tip: `Marca la -s en "tells" y la vocal larga /oʊ/ en "joke".`
+          },
+          {
+            en: `I am thinking about trying to keep the rhythm steady.`,
+            es: `Estoy pensando en intentar mantener el ritmo constante.`,
+            tip: `Práctica de cadencia en "-ing" (evita repetir palabras al hablar rápido).`
+          }
+        ]
+      },
+      {
+        id: `coffee-routine`,
+        title: `Cafetería y rutina de mañana`,
+        subtitle: `Conversación cotidiana · Nivel A2 · ~3 min`,
+        level: `A2`,
+        phrases: [
+          {
+            en: `Good morning, could I get a medium oat latte, please?`,
+            es: `Buenos días, ¿me podría dar un latte mediano con leche de avena, por favor?`,
+            tip: `Suaviza "could I" como una sola unidad sonora.`
+          },
+          {
+            en: `I usually walk twenty minutes before checking my messages.`,
+            es: `Normalmente camino veinte minutos antes de revisar mis mensajes.`,
+            tip: `Cuidado con la /ʒ/ suave en "usually" y el plural "messages".`
+          },
+          {
+            en: `The weather feels cooler today, so I brought a light jacket.`,
+            es: `El clima se siente más fresco hoy, así que traje una chaqueta ligera.`,
+            tip: `Distingue /θ/ o /ð/ en "the" y "weather".`
+          },
+          {
+            en: `Let us grab a table near the window while it is quiet.`,
+            es: `Tomemos una mesa cerca de la ventana mientras está tranquilo.`,
+            tip: `Enlaza "near the window" sin pausar.`
+          }
+        ]
+      },
+      {
+        id: `remote-standup`,
+        title: `Reunión de trabajo y seguimiento`,
+        subtitle: `Inglés profesional · Nivel B1–B2 · ~4 min`,
+        level: `B1–B2`,
+        phrases: [
+          {
+            en: `Thanks for joining early; let us review our priorities for this week.`,
+            es: `Gracias por conectarse temprano; revisemos nuestras prioridades de esta semana.`,
+            tip: `Marca la /z/ de "priorities" y "this week".`
+          },
+          {
+            en: `We finished testing the prototype yesterday and fixed three minor bugs.`,
+            es: `Terminamos de probar el prototipo ayer y corregimos tres errores menores.`,
+            tip: `El pasado "-ed" en "finished" y "fixed" suena como /t/.`
+          },
+          {
+            en: `Could you share your screen so we can compare both versions?`,
+            es: `¿Podrías compartir tu pantalla para comparar ambas versiones?`,
+            tip: `Entonación ascendente al final por ser pregunta cerrada.`
+          },
+          {
+            en: `I will send a concise summary right after this call ends.`,
+            es: `Enviaré un resumen breve justo después de que termine esta llamada.`,
+            tip: `Acentúa "concise" en la segunda sílaba (/kənˈsaɪs/).`
+          }
+        ]
+      },
+      {
+        id: `travel-airport`,
+        title: `Aeropuerto, hotel y direcciones`,
+        subtitle: `Viajes reales · Nivel B1 · ~3 min`,
+        level: `B1`,
+        phrases: [
+          {
+            en: `Excuse me, which gate does the flight to Chicago depart from?`,
+            es: `Disculpe, ¿desde qué puerta sale el vuelo a Chicago?`,
+            tip: `Pronuncia /tʃ/ en "which" y acentúa "depart" en "-part".`
+          },
+          {
+            en: `I have a reservation under my last name for three nights.`,
+            es: `Tengo una reserva a mi apellido por tres noches.`,
+            tip: `Marca el sonido /θ/ en "three" sin convertirlo en "tree".`
+          },
+          {
+            en: `Is the train station within walking distance from this corner?`,
+            es: `¿La estación de tren queda a distancia caminable desde esta esquina?`,
+            tip: `Enlaza "walking distance" manteniendo claro el ritmo.`
+          },
+          {
+            en: `Could you recommend a quiet neighborhood restaurant nearby?`,
+            es: `¿Podría recomendar un restaurante tranquilo del barrio por aquí cerca?`,
+            tip: `Cuatro sílabas claras en "re-com-mend" y /ˈneɪbərhʊd/.`
+          }
+        ]
+      },
+      {
+        id: `pronunciation-drills`,
+        title: `Sonidos difíciles y terminaciones`,
+        subtitle: `Articulación precisa · Nivel B2 · ~3 min`,
+        level: `B2`,
+        phrases: [
+          {
+            en: `Thirty-three thoughtful travelers checked their heavy leather luggage.`,
+            es: `Treinta y tres viajeros atentos documentaron su pesado equipaje de cuero.`,
+            tip: `Alterna /θ/ (thirty, thoughtful) con /ð/ (their, leather).`
+          },
+          {
+            en: `She clearly explained why the updated schedule worked better.`,
+            es: `Ella explicó con claridad por qué el horario actualizado funcionó mejor.`,
+            tip: `Compara "-ed" en "explained" (/d/), "updated" (/ɪd/) y "worked" (/t/).`
+          },
+          {
+            en: `Regular ten-minute shadowing builds muscle memory and natural intonation.`,
+            es: `El shadowing regular de diez minutos crea memoria muscular y entonación natural.`,
+            tip: `Mantén fluidez constante sin apresurar las sílabas átonas.`
+          },
+          {
+            en: `Although the route looked rough, everyone arrived right on time.`,
+            es: `Aunque la ruta parecía difícil, todos llegaron justo a tiempo.`,
+            tip: `Atención a "although" (/ɔːlˈðoʊ/), "route" (/ruːt/) y "rough" (/rʌf/).`
+          }
+        ]
+      }
+    ];
+
+    // Structured AI procedural corpus for offline 10-minute varied text generation
+    const AI_CORPUS = {
+      daily: {
+        A2: [
+          { en: `Every morning I open the curtains and drink a glass of water.`, es: `Cada mañana abro las cortinas y bebo un vaso de agua.`, tip: `Separa bien "glass of water".` },
+          { en: `My neighbor waves from the porch while walking his dog.`, es: `Mi vecino saluda desde el porche mientras pasea a su perro.`, tip: `Cuida la /w/ en "waves", "while" y "walking".` },
+          { en: `We cook simple dinners at home during the busy week.`, es: `Cocinamos cenas sencillas en casa durante la semana ocupada.`, tip: `Marca la -s plural en "dinners".` },
+          { en: `After dinner, I wash the dishes and listen to a short podcast.`, es: `Después de cenar, lavo los platos y escucho un pódcast corto.`, tip: `La "t" en "listen" es muda.` },
+          { en: `On Friday evenings, friends stop by to share stories and tea.`, es: `Los viernes por la tarde, los amigos pasan a compartir historias y té.`, tip: `Enlaza "stop by" con pausa suave.` },
+          { en: `Before sleeping, I set my alarm and prepare clothes for tomorrow.`, es: `Antes de dormir, pongo la alarma y preparo la ropa para mañana.`, tip: `Pronuncia "clothes" como una sola sílaba (/kloʊðz/).` }
+        ],
+        B1: [
+          { en: `Keeping a tidy desk helps me focus when I start reading in English.`, es: `Mantener un escritorio ordenado me ayuda a concentrarme al leer en inglés.`, tip: `Enlaza "helps me" y marca /f/ en "focus".` },
+          { en: `Whenever traffic slows down, I practice repeating street signs aloud.`, es: `Cada vez que el tráfico baja la velocidad, practico repitiendo letreros en voz alta.`, tip: `Marca la -s en "signs" y la vocal en "aloud".` },
+          { en: `Buying fresh fruit at the Saturday market has become our favorite habit.`, es: `Comprar fruta fresca en el mercado del sábado se volvió nuestro hábito favorito.`, tip: `Atención al ritmo de "Saturday market".` },
+          { en: `If I forget an umbrella, it almost always starts drizzling by noon.`, es: `Si olvido un paraguas, casi siempre empieza a lloviznar al mediodía.`, tip: `Distingue /ʌ/ en "umbrella" y /ɪ/ en "drizzling".` },
+          { en: `Talking with relatives over dinner reminds me why small routines matter.`, es: `Conversar con familiares en la cena me recuerda por qué importan las pequeñas rutinas.`, tip: `Acentúa "relatives" en la primera sílaba.` },
+          { en: `Even ten focused minutes each evening make spoken phrases feel effortless.`, es: `Incluso diez minutos enfocados cada noche hacen que hablar se sienta natural.`, tip: `Sonido /t/ suave en "focused".` }
+        ],
+        B2: [
+          { en: `Stepping outside without checking my phone gives my mind room to breathe.`, es: `Salir afuera sin revisar el teléfono le da espacio a mi mente para respirar.`, tip: `Contrasta "breath" (/θ/) y "breathe" (/ð/).` },
+          { en: `Although weekdays move quickly, Sunday gatherings anchor the whole household.`, es: `Aunque los días hábiles pasan rápido, las reuniones de domingo dan arraigo al hogar.`, tip: `Marca el grupo consonántico en "household".` },
+          { en: `Notice how native speakers reduce little words like "and", "for", and "to".`, es: `Nota cómo los hablantes nativos reducen palabras cortas como "and", "for" y "to".`, tip: `Usa formas débiles naturales para sonar más fluido.` },
+          { en: `Once you recognize recurring rhythm patterns, longer sentences stop feeling intimidating.`, es: `Una vez que reconoces patrones de ritmo recurrentes, las frases largas dejan de intimidar.`, tip: `Acentúa "recognize" y "intimidating".` },
+          { en: `Recording your own voice for two minutes reveals habits you never noticed silently.`, es: `Grabar tu propia voz por dos minutos revela hábitos que nunca notaste en silencio.`, tip: `Marca /z/ en "reveals" y "habits".` },
+          { en: `Consistency always beats marathon study sessions that leave you exhausted by Thursday.`, es: `La constancia siempre supera a las sesiones maratónicas que te agotan para el jueves.`, tip: `Cuida la combinación /θ/ en "Thursday".` }
+        ]
+      },
+      work: {
+        A2: [
+          { en: `I check my calendar at nine and list three main tasks.`, es: `Reviso mi calendario a las nueve y anoto tres tareas principales.`, tip: `Distingue "three" de "tree".` },
+          { en: `Our team meets every Tuesday to share updates and ask questions.`, es: `Nuestro equipo se reúne cada martes para compartir avances y hacer preguntas.`, tip: `Marca "meets" y "updates".` },
+          { en: `Please reply to the email before four o'clock if you need help.`, es: `Por favor responde el correo antes de las cuatro si necesitas ayuda.`, tip: `Acentúa "reply" en la segunda sílaba.` },
+          { en: `The document is ready, so I uploaded the final version today.`, es: `El documento está listo, así que subí la versión final hoy.`, tip: `Pronuncia "-ed" en "uploaded" como /ɪd/.` },
+          { en: `Can we move our quick call to tomorrow morning instead?`, es: `¿Podemos mover nuestra llamada breve a mañana por la mañana?`, tip: `Enlaza "can we" suavemente.` },
+          { en: `Writing clear notes saves everyone time during the next project.`, es: `Escribir notas claras ahorra tiempo a todos en el siguiente proyecto.`, tip: `La "w" en "writing" es muda.` }
+        ],
+        B1: [
+          { en: `Before presenting the slides, let us double-check the numbers on page two.`, es: `Antes de presentar las diapositivas, revisemos dos veces las cifras de la página dos.`, tip: `Marca la /z/ de "slides" y "numbers".` },
+          { en: `We received helpful feedback from clients and simplified the onboarding steps.`, es: `Recibimos comentarios útiles de clientes y simplificamos los pasos de ingreso.`, tip: `En "received" la terminación suena /d/.` },
+          { en: `Could you clarify which deadline takes priority for the design team?`, es: `¿Podrías aclarar qué fecha límite tiene prioridad para el equipo de diseño?`, tip: `Ritmo fluido en "takes priority".` },
+          { en: `I muted my microphone because construction started outside my window.`, es: `Silencié mi micrófono porque empezó una obra fuera de mi ventana.`, tip: `Enlaza "started outside".` },
+          { en: `Sharing a brief agenda beforehand keeps remote meetings focused and productive.`, es: `Compartir una agenda breve antes mantiene las reuniones remotas enfocadas y productivas.`, tip: `Marca la /dʒ/ en "agenda".` },
+          { en: `Let me summarize what we agreed on so nobody misses an action item.`, es: `Déjame resumir lo acordado para que nadie pase por alto una tarea.`, tip: `Suena "missed/misses" con sílaba extra /ɪz/.` }
+        ],
+        B2: [
+          { en: `Aligning expectations early prevents costly rework later in the quarter.`, es: `Alinear expectativas temprano evita retrabajos costosos más adelante en el trimestre.`, tip: `Cuida el enlace en "expectations early".` },
+          { en: `Rather than scheduling another meeting, we resolved the bottleneck asynchronously.`, es: `En lugar de agendar otra reunión, resolvimos el cuello de botella de forma asíncrona.`, tip: `Acentúa "asynchronously" en la segunda sílaba.` },
+          { en: `When explaining trade-offs, concrete examples carry far more weight than buzzwords.`, es: `Al explicar concesiones, los ejemplos concretos pesan mucho más que los tecnicismos.`, tip: `Marca /ð/ en "than" y /w/ en "weight".` },
+          { en: `The metrics stabilized after we rolled out the patch across all regions.`, es: `Las métricas se estabilizaron después de desplegar el parche en todas las regiones.`, tip: `Pronuncia "stabilized" con /d/ final.` },
+          { en: `I appreciate how candidly your team highlighted those edge cases yesterday.`, es: `Agradezco la franqueza con que tu equipo señaló esos casos límite ayer.`, tip: `Silaba /ɪd/ en "highlighted".` },
+          { en: `By Friday afternoon, we should have enough data to finalize the proposal.`, es: `Para el viernes por la tarde deberíamos tener datos suficientes para cerrar la propuesta.`, tip: `Pronuncia "enough" con /f/ final.` }
+        ]
+      },
+      travel: {
+        A2: [
+          { en: `Where can I buy a ticket for the downtown bus?`, es: `¿Dónde puedo comprar un boleto para el autobús al centro?`, tip: `Enlaza "can I" y "for the".` },
+          { en: `My suitcase is green and has a yellow tag on the handle.`, es: `Mi maleta es verde y tiene una etiqueta amarilla en la manija.`, tip: `Distingue /j/ en "yellow" y /h/ en "handle".` },
+          { en: `Could you show me that museum on the city map?`, es: `¿Podría mostrarme ese museo en el mapa de la ciudad?`, tip: `Marca /ʃ/ en "show" y /z/ en "museum".` },
+          { en: `The train leaves from platform four in ten minutes.`, es: `El tren sale del andén cuatro en diez minutos.`, tip: `Vocal larga /iː/ en "leaves".` },
+          { en: `We would like a quiet room away from the elevator.`, es: `Nos gustaría una habitación tranquila lejos del ascensor.`, tip: `Distingue "quiet" (/ˈkwaɪət/) de "quite".` },
+          { en: `Thank you for your help; the directions were very clear.`, es: `Gracias por su ayuda; las indicaciones fueron muy claras.`, tip: `Suena /θ/ en "thank".` }
+        ],
+        B1: [
+          { en: `Our connecting flight was delayed, so we rebooked for tomorrow morning.`, es: `Nuestro vuelo de conexión se retrasó, así que reprogramamos para mañana temprano.`, tip: `Sonido /d/ final en "delayed" y /t/ en "rebooked".` },
+          { en: `Do we need to validate this metro pass before stepping onto the platform?`, es: `¿Necesitamos validar este pase de metro antes de subir al andén?`, tip: `Enlaza "step-ping on-to".` },
+          { en: `Locals told us the bakery around the corner bakes fresh bread at dawn.`, es: `Los vecinos nos contaron que la panadería de la esquina hornea pan fresco al amanecer.`, tip: `Marca "bakes" y "fresh bread".` },
+          { en: `Exploring a city on foot lets you notice details guidebooks never mention.`, es: `Recorrer una ciudad a pie te deja notar detalles que las guías nunca mencionan.`, tip: `Acentúa "exploring" en la segunda sílaba.` },
+          { en: `Could we store our backpacks at the front desk until check-in opens?`, es: `¿Podríamos dejar nuestras mochilas en recepción hasta que abra el registro?`, tip: `Enlaza "front desk" manteniendo clara la "t" o suavizándola.` },
+          { en: `Even when plans change unexpectedly, staying calm turns delays into adventures.`, es: `Incluso cuando los planes cambian sin aviso, mantener la calma vuelve los retrasos aventuras.`, tip: `Acentúa "unexpectedly" en "-pec-".` }
+        ],
+        B2: [
+          { en: `Navigating unfamiliar transit systems becomes effortless once you learn local signage.`, es: `Orientarse en sistemas de transporte nuevos se vuelve sencillo al aprender la señalización local.`, tip: `Marca /dʒ/ en "signage" (/ˈsaɪnɪdʒ/).` },
+          { en: `We deliberately chose a slower scenic train rather than rushing through the airport.`, es: `Elegimos a propósito un tren panorámico más lento en vez de correr por el aeropuerto.`, tip: `Cuida "deliberately" y "scenic".` },
+          { en: `Asking open-ended questions at neighborhood markets leads to unforgettable recommendations.`, es: `Hacer preguntas abiertas en mercados de barrio lleva a recomendaciones inolvidables.`, tip: `Enlaza "leads to" con suavidad.` },
+          { en: `Make sure your passport remains valid for at least six months past your return.`, es: `Asegúrate de que tu pasaporte siga vigente al menos seis meses tras tu regreso.`, tip: `Marca /θ/ en "months" y /s/ en "past".` },
+          { en: `Jet lag fades faster when you get sunlight early and stay hydrated throughout the flight.`, es: `El desfase horario pasa más rápido si tomas sol temprano y te hidratas en el vuelo.`, tip: `Distingue /ð/ en "throughout" (/θruːˈaʊt/).` },
+          { en: `By keeping digital copies of every reservation, border checks move along smoothly.`, es: `Al guardar copias digitales de cada reserva, los controles fronterizos fluyen sin tropiezos.`, tip: `Marca la /ð/ en "smoothly".` }
+        ]
+      },
+      wellness: {
+        A2: [
+          { en: `I stretch my shoulders for five minutes after sitting at the computer.`, es: `Estiro mis hombros cinco minutos después de estar frente a la computadora.`, tip: `Sonido /ʃ/ en "shoulders".` },
+          { en: `Fresh vegetables and warm soup taste wonderful on rainy days.`, es: `Las verduras frescas y la sopa tibia saben genial en días lluviosos.`, tip: `Pronuncia "vegetables" en tres sílabas (/ˈvedʒtəbəlz/).` },
+          { en: `Drinking water regularly helps me feel more awake in the afternoon.`, es: `Beber agua con regularidad me ayuda a sentirme más despierto en la tarde.`, tip: `Enlaza "feel more".` },
+          { en: `My grandma says good sleep is the best medicine for a tired mind.`, es: `Mi abuela dice que dormir bien es la mejor medicina para una mente cansada.`, tip: `Marca la -s de "says" (/sez/).` },
+          { en: `A brisk walk around the park clears stress after a long day.`, es: `Una caminata ágil por el parque despeja el estrés tras un día largo.`, tip: `Distingue "walk" (/wɔːk/) de "work".` },
+          { en: `Cooking together on weekends makes healthy habits easy to keep.`, es: `Cocinar juntos los fines de semana hace fáciles los hábitos saludables.`, tip: `Suena /θ/ en "healthy".` }
+        ],
+        B1: [
+          { en: `Preparing ingredients on Sunday evening saves at least an hour on busy weeknights.`, es: `Preparar ingredientes el domingo por la noche ahorra al menos una hora entre semana.`, tip: `Vocal clara en "evening" (dos sílabas: /ˈiːvnɪŋ/).` },
+          { en: `Slowing down your breathing for sixty seconds lowers tension before speaking.`, es: `Frenar tu respiración durante sesenta segundos reduce la tensión antes de hablar.`, tip: `Marca /ð/ en "breathing".` },
+          { en: `Roasting tomatoes with garlic and olive oil fills the kitchen with an inviting aroma.`, es: `Asar tomates con ajo y aceite de oliva llena la cocina de un aroma acogedor.`, tip: `Enlaza "fills the kitchen".` },
+          { en: `Instead of skipping lunch, take twenty minutes away from every screen.`, es: `En lugar de saltarte el almuerzo, tómate veinte minutos lejos de toda pantalla.`, tip: `Marca /tʃ/ en "lunch".` },
+          { en: `Small posture adjustments prevent neck stiffness during long study sessions.`, es: `Pequeños ajustes de postura evitan la rigidez del cuello en sesiones largas.`, tip: `Cuida "posture" (/ˈpɑːstʃər/).` },
+          { en: `Listening to your energy levels helps you choose the right pace each day.`, es: `Escuchar tus niveles de energía te ayuda a elegir el ritmo adecuado cada día.`, tip: `La "t" de "listening" es muda.` }
+        ],
+        B2: [
+          { en: `Sustainable wellness rarely comes from extreme rules; it grows out of repeatable routines.`, es: `El bienestar sostenible rara vez surge de reglas extremas; nace de rutinas repetibles.`, tip: `Marca "rarely" y "repeatable".` },
+          { en: `Alternating deep focus blocks with brief movement breaks sharpens attention remarkably.`, es: `Alternar bloques de enfoque profundo con pausas breves de movimiento afina mucho la atención.`, tip: `Cuida el grupo consonántico en "sharpens".` },
+          { en: `Fermented foods and whole grains support digestion more reliably than quick supplements.`, es: `Los alimentos fermentados y granos integrales apoyan la digestión mejor que suplementos rápidos.`, tip: `Acentúa "reliably" en "-li-".` },
+          { en: `Notice how calmer breathing immediately steadies your vocal tone and pacing.`, es: `Nota cómo una respiración más calma estabiliza de inmediato tu tono vocal y ritmo.`, tip: `Marca "immediately" y "steadies".` },
+          { en: `Hydrating before your morning coffee keeps energy steady without an afternoon crash.`, es: `Hidratarte antes del café matutino mantiene la energía estable sin bajón vespertino.`, tip: `Enlaza "without an".` },
+          { en: `Prioritizing recovery is not laziness; it is the foundation of consistent performance.`, es: `Priorizar la recuperación no es pereza; es la base de un desempeño constante.`, tip: `Acentúa "prioritizing" en "-or-".` }
+        ]
+      },
+      tech: {
+        A2: [
+          { en: `This web app works right in your browser without extra downloads.`, es: `Esta aplicación web funciona directo en tu navegador sin descargas extra.`, tip: `Distingue "browser" y "without".` },
+          { en: `Click the microphone button and read each sentence clearly.`, es: `Haz clic en el botón del micrófono y lee cada frase con claridad.`, tip: `Marca la /k/ final en "click" y "microphone".` },
+          { en: `Strong passwords protect your account across every device.`, es: `Las contraseñas seguras protegen tu cuenta en cada dispositivo.`, tip: `Acentúa "protect" en "-tect".` },
+          { en: `I backed up my photos before updating the phone software.`, es: `Respaldé mis fotos antes de actualizar el software del teléfono.`, tip: `Enlaza "backed up" (/bækt ʌp/).` },
+          { en: `Short daily practice is better than studying only once a month.`, es: `La práctica diaria corta es mejor que estudiar solo una vez al mes.`, tip: `Cuida la /θ/ en "month".` },
+          { en: `You can slow down the voice speed whenever a phrase feels fast.`, es: `Puedes bajar la velocidad de la voz cuando una frase se sienta rápida.`, tip: `Marca "speed" sin añadir "e-" inicial.` }
+        ],
+        B1: [
+          { en: `Speech recognition compares your spoken words against the target text in real time.`, es: `El reconocimiento de voz compara tus palabras habladas con el texto objetivo en tiempo real.`, tip: `Acentúa "recognition" en "-ni-".` },
+          { en: `Artificial intelligence can generate varied dialogues tailored to your exact vocabulary level.`, es: `La inteligencia artificial puede generar diálogos variados adaptados a tu nivel exacto.`, tip: `Pronuncia "varied" en dos sílabas (/ˈverid/).` },
+          { en: `Testing an interface on both desktop and mobile ensures buttons stay comfortable to tap.`, es: `Probar una interfaz en computador y celular asegura que los botones sean cómodos al tocar.`, tip: `Marca "both" (/θ/) y "ensures".` },
+          { en: `Clean contrast and legible typography make reading transcripts effortless on small screens.`, es: `El buen contraste y tipografía legible facilitan leer transcripciones en pantallas pequeñas.`, tip: `Cuida "screens" sin "e-" inicial.` },
+          { en: `Saving your study history lets you revisit tricky words the very next day.`, es: `Guardar tu historial de estudio te permite repasar palabras difíciles al día siguiente.`, tip: `Enlaza "tricky words".` },
+          { en: `Even simple static pages can deliver rich interactive tools with modern browser APIs.`, es: `Incluso páginas estáticas simples ofrecen herramientas interactivas ricas con APIs modernas.`, tip: `Marca "static" sin añadir vocal inicial.` }
+        ],
+        B2: [
+          { en: `Word-by-word alignment algorithms distinguish a skipped preposition from a pronunciation slip.`, es: `Los algoritmos de alineación palabra por palabra distinguen una preposición omitida de un desliz al pronunciar.`, tip: `Acentúa "algorithm" en la primera sílaba.` },
+          { en: `Client-side speech synthesis adapts smoothly when learners adjust playback cadence incrementally.`, es: `La síntesis de voz en el navegador se adapta con suavidad al ajustar la cadencia paso a paso.`, tip: `Cuida "synthesis" (/ˈsɪnθəsɪs/).` },
+          { en: `Designing accessible tools means pairing clear visual hierarchy with forgiving interaction states.`, es: `Diseñar herramientas accesibles implica unir jerarquía visual clara con estados de interacción tolerantes.`, tip: `Marca "hierarchy" (/ˈhaɪərɑːrki/).` },
+          { en: `Lightweight autonomous apps load instantaneously on static hosting platforms without backend maintenance.`, es: `Las aplicaciones autónomas ligeras cargan al instante en alojamientos estáticos sin mantener servidor.`, tip: `Acentúa "autonomous" en "-ton-".` },
+          { en: `Comparing your acoustic rhythm against a native model trains both listening comprehension and articulation.`, es: `Comparar tu ritmo acústico con un modelo nativo entrena tanto la comprensión auditiva como la articulación.`, tip: `Marca "-tion" en "articulation".` },
+          { en: `Combining automated feedback with deliberate ten-minute daily repetition accelerates spoken fluency.`, es: `Combinar retroalimentación automática con repetición diaria deliberada de diez minutos acelera la fluidez.`, tip: `Enlaza "ten-minute daily".` }
+        ]
+      }
+    };
+
+    const FOCUS_BOOSTERS = {
+      endings: [
+        { en: `She watched three episodes, cooked dinner, and checked all messages.`, es: `Vio tres episodios, cocinó la cena y revisó todos los mensajes.`, tip: `Practica /t/ en "watched, cooked, checked" y /ɪz/ en "messages".` },
+        { en: `His friends arrived early, laughed loudly, and shared warm stories.`, es: `Sus amigos llegaron temprano, rieron fuerte y compartieron historias cálidas.`, tip: `Practica /d/ en "arrived, shared" y /t/ en "laughed".` }
+      ],
+      th_r: [
+        { en: `Three brothers gathered near the river on Thursday afternoon.`, es: `Tres hermanos se reunieron cerca del río el jueves por la tarde.`, tip: `Distingue /θ/ (three, Thursday) de /ð/ (brothers, gathered, the).` },
+        { en: `Rather than worrying, breathe steadily through each tricky rhythm.`, es: `En lugar de preocuparte, respira parejo a través de cada ritmo difícil.`, tip: `Suena /r/ retrofleja suave en "rather, worrying, rhythm".` }
+      ],
+      linking: [
+        { en: `Pick it up, put it away, and turn off the kitchen light.`, es: `Recógelo, guárdalo y apaga la luz de la cocina.`, tip: `Enlaza consonante + vocal: "pick-it-up", "put-it-away", "turn-off".` },
+        { en: `What are you thinking about doing right after dinner tonight?`, es: `¿Qué estás pensando hacer justo después de cenar esta noche?`, tip: `Conecta "what-are-you" y "right-after" sin cortar el aire.` }
+      ],
+      mixed: [
+        { en: `Take a calm breath, listen to the cadence, and echo the sentence immediately.`, es: `Respira con calma, escucha la cadencia y repite la frase de inmediato.`, tip: `Mantén fluidez continua en toda la oración.` },
+        { en: `Clear pronunciation grows from steady daily practice rather than perfectionism.`, es: `La pronunciación clara nace de la práctica diaria constante más que del perfeccionismo.`, tip: `Acentúa las palabras de contenido: "clear, grows, steady, daily".` }
+      ]
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE (persisted via notebookAppApi, never localStorage)
+    // =========================================================================
+    const DAY_LABELS_ES = [`Dom`, `Lun`, `Mar`, `Mié`, `Jue`, `Vie`, `Sáb`];
+
+    function getTodayIso() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, `0`);
+      const day = String(d.getDate()).padStart(2, `0`);
+      return `${y}-${m}-${day}`;
+    }
+
+    const appState = {
+      packs: JSON.parse(JSON.stringify(BASE_PACKS)),
+      activePackId: `sunday-dinner`,
+      activePhraseIndex: 0,
+      voiceUri: ``,
+      rate: 0.9,
+      shadowMode: `echo`,
+      showTranslation: false,
+      retryFilterOnly: false,
+      dailySecondsByDate: {},
+      attempts: [],
+      masteredPhraseKeys: {}
+    };
+
+    let runtime = {
+      voices: [],
+      isSpeaking: false,
+      isRecording: false,
+      recognition: null,
+      recognitionSupported: false,
+      timerRunning: false,
+      timerIntervalId: null,
+      speakWordTimerIds: [],
+      lastEvaluation: null,
+      lastSpeechError: ``
+    };
+
+    // =========================================================================
+    // 3. STATE PERSISTENCE (notebookAppApi + safe standalone fallback)
+    // =========================================================================
+    async function loadPersistedState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (Array.isArray(saved.customPacks) && saved.customPacks.length > 0) {
+              appState.packs = [...JSON.parse(JSON.stringify(BASE_PACKS)), ...saved.customPacks];
+            }
+            if (saved.activePackId && appState.packs.some((p) => p.id === saved.activePackId)) {
+              appState.activePackId = saved.activePackId;
+            }
+            if (typeof saved.activePhraseIndex === `number`) {
+              appState.activePhraseIndex = saved.activePhraseIndex;
+            }
+            if (typeof saved.voiceUri === `string`) appState.voiceUri = saved.voiceUri;
+            if (typeof saved.rate === `number`) appState.rate = saved.rate;
+            if (saved.shadowMode === `echo` || saved.shadowMode === `simultaneous`) {
+              appState.shadowMode = saved.shadowMode;
+            }
+            if (typeof saved.showTranslation === `boolean`) {
+              appState.showTranslation = saved.showTranslation;
+            }
+            if (saved.dailySecondsByDate && typeof saved.dailySecondsByDate === `object`) {
+              appState.dailySecondsByDate = saved.dailySecondsByDate;
+            }
+            if (Array.isArray(saved.attempts)) {
+              appState.attempts = saved.attempts.slice(0, 40);
+            }
+            if (saved.masteredPhraseKeys && typeof saved.masteredPhraseKeys === `object`) {
+              appState.masteredPhraseKeys = saved.masteredPhraseKeys;
+            }
+          }
+        }
+      } catch (err) {
+        // Keep clean initial state if shim unavailable
+      }
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          const baseIds = new Set(BASE_PACKS.map((p) => p.id));
+          const customPacks = appState.packs.filter((p) => !baseIds.has(p.id)).slice(-8);
+          await window.notebookAppApi.setAppState({
+            activePackId: appState.activePackId,
+            activePhraseIndex: appState.activePhraseIndex,
+            voiceUri: appState.voiceUri,
+            rate: appState.rate,
+            shadowMode: appState.shadowMode,
+            showTranslation: appState.showTranslation,
+            dailySecondsByDate: appState.dailySecondsByDate,
+            attempts: appState.attempts.slice(0, 30),
+            masteredPhraseKeys: appState.masteredPhraseKeys,
+            customPacks: customPacks
+          });
+        }
+      } catch (err) {
+        // Safe no-op on standalone GitHub Pages
+      }
+    }
+
+    // =========================================================================
+    // 4. HELPERS: PACKS, PHRASES & PRONUNCIATION ALIGNMENT ENGINE
+    // =========================================================================
+    function getActivePack() {
+      const found = appState.packs.find((p) => p.id === appState.activePackId);
+      return found || appState.packs[0];
+    }
+
+    function getActivePhrase() {
+      const pack = getActivePack();
+      if (!pack || !pack.phrases.length) return { en: ``, es: ``, tip: `` };
+      const idx = Math.max(0, Math.min(appState.activePhraseIndex, pack.phrases.length - 1));
+      appState.activePhraseIndex = idx;
+      return pack.phrases[idx];
+    }
+
+    function getPhraseKey(packId, idx) {
+      return `${packId}::${idx}`;
+    }
+
+    function tokenizeDisplay(text) {
+      return String(text || ``).trim().split(/\s+/).filter(Boolean);
+    }
+
+    function normalizeWord(word) {
+      return String(word || ``)
+        .toLowerCase()
+        .replace(/[’‘]/g, `'`)
+        .replace(/[^a-z0-9']/g, ``)
+        .replace(/^'+|'+$/g, ``);
+    }
+
+    function expandContractions(words) {
+      const map = {
+        "i'm": [`i`, `am`],
+        "you're": [`you`, `are`],
+        "we're": [`we`, `are`],
+        "they're": [`they`, `are`],
+        "he's": [`he`, `is`],
+        "she's": [`she`, `is`],
+        "it's": [`it`, `is`],
+        "that's": [`that`, `is`],
+        "there's": [`there`, `is`],
+        "don't": [`do`, `not`],
+        "doesn't": [`does`, `not`],
+        "didn't": [`did`, `not`],
+        "can't": [`can`, `not`],
+        "won't": [`will`, `not`],
+        "couldn't": [`could`, `not`],
+        "shouldn't": [`should`, `not`],
+        "wouldn't": [`would`, `not`],
+        "let's": [`let`, `us`],
+        "i'll": [`i`, `will`],
+        "we'll": [`we`, `will`],
+        "you'll": [`you`, `will`],
+        "i've": [`i`, `have`],
+        "we've": [`we`, `have`]
+      };
+      const out = [];
+      words.forEach((w) => {
+        const norm = normalizeWord(w);
+        if (!norm) return;
+        if (map[norm]) {
+          out.push(...map[norm]);
+        } else {
+          out.push(norm);
+        }
+      });
+      return out;
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length;
+      const n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+        }
+      }
+      return dp[m][n];
+    }
+
+    function wordSimilarity(a, b) {
+      if (!a || !b) return 0;
+      if (a === b) return 1;
+      const dist = levenshtein(a, b);
+      const maxLen = Math.max(a.length, b.length);
+      return maxLen === 0 ? 1 : (maxLen - dist) / maxLen;
+    }
+
+    // Dynamic programming sequence alignment between target display words and spoken transcript
+    function evaluateWordByWord(targetText, spokenText) {
+      const displayWords = tokenizeDisplay(targetText);
+      const targetNorms = displayWords.map((w) => normalizeWord(w));
+      const hasContractionInTarget = targetNorms.some((w) => w.includes(`'`));
+      const rawSpokenTokens = tokenizeDisplay(spokenText);
+      const spokenNorms = hasContractionInTarget
+        ? rawSpokenTokens.map((w) => normalizeWord(w)).filter(Boolean)
+        : expandContractions(rawSpokenTokens);
+
+      // Align targetNorms against spokenNorms using Needleman-Wunsch style scoring
+      const m = targetNorms.length;
+      const n = spokenNorms.length;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      const bt = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(``));
+
+      for (let i = 1; i <= m; i++) {
+        dp[i][0] = dp[i - 1][0] - 1.2;
+        bt[i][0] = `up`;
+      }
+      for (let j = 1; j <= n; j++) {
+        dp[0][j] = dp[0][j - 1] - 0.8;
+        bt[0][j] = `left`;
+      }
+
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const sim = wordSimilarity(targetNorms[i - 1], spokenNorms[j - 1]);
+          const matchScore = sim === 1 ? 2.2 : sim >= 0.64 ? 0.9 : -1.0;
+          const diag = dp[i - 1][j - 1] + matchScore;
+          const up = dp[i - 1][j] - 1.2;
+          const left = dp[i][j - 1] - 0.8;
+
+          if (diag >= up && diag >= left) {
+            dp[i][j] = diag;
+            bt[i][j] = `diag`;
+          } else if (up >= left) {
+            dp[i][j] = up;
+            bt[i][j] = `up`;
+          } else {
+            dp[i][j] = left;
+            bt[i][j] = `left`;
+          }
+        }
+      }
+
+      const alignedTarget = new Array(m).fill(null);
+      const extraSpoken = [];
+      let i = m;
+      let j = n;
+      while (i > 0 || j > 0) {
+        const move = bt[i][j];
+        if (i > 0 && j > 0 && move === `diag`) {
+          const tWord = targetNorms[i - 1];
+          const sWord = spokenNorms[j - 1];
+          const sim = wordSimilarity(tWord, sWord);
+          let status = `miss`;
+          let note = `Se escuchó «${sWord}»`;
+          if (sim === 1) {
+            status = `ok`;
+            note = `Pronunciación clara`;
+          } else if (sim >= 0.64) {
+            status = `warn`;
+            note = `Casi: sonó como «${sWord}»`;
+          }
+          alignedTarget[i - 1] = {
+            display: displayWords[i - 1],
+            norm: tWord,
+            heard: sWord,
+            status: status,
+            note: note
+          };
+          i--;
+          j--;
+        } else if (i > 0 && (j === 0 || move === `up`)) {
+          alignedTarget[i - 1] = {
+            display: displayWords[i - 1],
+            norm: targetNorms[i - 1],
+            heard: ``,
+            status: `miss`,
+            note: `Omitida o no detectada`
+          };
+          i--;
+        } else {
+          extraSpoken.unshift(spokenNorms[j - 1]);
+          j--;
+        }
+      }
+
+      const okCount = alignedTarget.filter((w) => w.status === `ok`).length;
+      const warnCount = alignedTarget.filter((w) => w.status === `warn`).length;
+      const missCount = alignedTarget.filter((w) => w.status === `miss`).length;
+      const weightedScore = m > 0 ? Math.round(((okCount + warnCount * 0.55) / m) * 100) : 0;
+
+      return {
+        targetText,
+        spokenText,
+        words: alignedTarget,
+        extraSpoken,
+        okCount,
+        warnCount,
+        missCount,
+        total: m,
+        score: weightedScore
+      };
+    }
+
+    // =========================================================================
+    // 5. SPEECH SYNTHESIS (TTS)
+    // =========================================================================
+    function populateVoices() {
+      const sel = document.getElementById(`select-voice`);
+      if (!sel || !(`speechSynthesis` in window)) {
+        if (sel) {
+          sel.innerHTML = `<option value="">Síntesis no disponible en este navegador</option>`;
+        }
+        return;
+      }
+
+      const allVoices = window.speechSynthesis.getVoices() || [];
+      const enVoices = allVoices.filter((v) => /^en([-_]|$)/i.test(v.lang));
+      runtime.voices = enVoices.length ? enVoices : allVoices;
+
+      if (!runtime.voices.length) {
+        sel.innerHTML = `<option value="">Voz inglesa predeterminada del sistema</option>`;
+        return;
+      }
+
+      sel.innerHTML = ``;
+      runtime.voices.forEach((v) => {
+        const opt = document.createElement(`option`);
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} (${v.lang})`;
+        sel.appendChild(opt);
+      });
+
+      const preferred =
+        runtime.voices.find((v) => v.voiceURI === appState.voiceUri) ||
+        runtime.voices.find((v) => /en-US/i.test(v.lang) && /natural|google|samantha|aria|jenny/i.test(v.name)) ||
+        runtime.voices.find((v) => /en-US/i.test(v.lang)) ||
+        runtime.voices[0];
+
+      if (preferred) {
+        appState.voiceUri = preferred.voiceURI;
+        sel.value = preferred.voiceURI;
+      }
+    }
+
+    function clearWordHighlights() {
+      runtime.speakWordTimerIds.forEach((id) => clearTimeout(id));
+      runtime.speakWordTimerIds = [];
+      const tokens = document.querySelectorAll(`#phrase-words .word-token`);
+      tokens.forEach((el) => el.removeAttribute(`data-speaking`));
+    }
+
+    function highlightWordIndex(idx) {
+      const tokens = document.querySelectorAll(`#phrase-words .word-token`);
+      tokens.forEach((el, i) => {
+        if (i === idx) {
+          el.setAttribute(`data-speaking`, `true`);
+        } else {
+          el.removeAttribute(`data-speaking`);
+        }
+      });
+    }
+
+    function stopSpeaking() {
+      if (`speechSynthesis` in window) {
+        window.speechSynthesis.cancel();
+      }
+      runtime.isSpeaking = false;
+      clearWordHighlights();
+      const btnLabel = document.getElementById(`btn-speak-label`);
+      if (btnLabel) btnLabel.textContent = `Dictar frase`;
+    }
+
+    function speakText(text, options) {
+      const opts = options || {};
+      if (!(`speechSynthesis` in window)) {
+        showSpeechNotice(`Síntesis de voz no disponible`, `Este navegador no expone window.speechSynthesis. Prueba en Chrome, Edge o Safari reciente.`);
+        if (typeof opts.onEnd === `function`) opts.onEnd();
+        return;
+      }
+
+      stopSpeaking();
+      ensureTimerStarted();
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = `en-US`;
+      utter.rate = opts.rate || appState.rate || 0.9;
+
+      const selectedVoice = runtime.voices.find((v) => v.voiceURI === appState.voiceUri);
+      if (selectedVoice) {
+        utter.voice = selectedVoice;
+        utter.lang = selectedVoice.lang || `en-US`;
+      }
+
+      runtime.isSpeaking = true;
+      const btnLabel = document.getElementById(`btn-speak-label`);
+      if (btnLabel && !opts.singleWord) btnLabel.textContent = `Detener dictado`;
+
+      // Word boundary tracking + smooth fallback cadence if browser skips onboundary
+      let boundaryFired = false;
+      const displayWords = tokenizeDisplay(text);
+      const wordStarts = [];
+      let cursor = 0;
+      displayWords.forEach((w) => {
+        const pos = text.indexOf(w, cursor);
+        wordStarts.push(pos >= 0 ? pos : cursor);
+        cursor = (pos >= 0 ? pos : cursor) + w.length;
+      });
+
+      if (!opts.singleWord && displayWords.length > 0) {
+        const estWordMs = Math.round(370 / (utter.rate || 1));
+        displayWords.forEach((_, idx) => {
+          const tid = setTimeout(() => {
+            if (!boundaryFired && runtime.isSpeaking) {
+              highlightWordIndex(idx);
+            }
+          }, idx * estWordMs);
+          runtime.speakWordTimerIds.push(tid);
+        });
+      }
+
+      utter.onboundary = function (event) {
+        if (opts.singleWord || event.name !== `word`) return;
+        boundaryFired = true;
+        const chIdx = event.charIndex || 0;
+        let activeIdx = 0;
+        for (let i = 0; i < wordStarts.length; i++) {
+          if (wordStarts[i] <= chIdx) activeIdx = i;
+        }
+        highlightWordIndex(activeIdx);
+      };
+
+      utter.onend = function () {
+        runtime.isSpeaking = false;
+        clearWordHighlights();
+        if (btnLabel) btnLabel.textContent = `Dictar frase`;
+        if (typeof opts.onEnd === `function`) opts.onEnd();
+      };
+
+      utter.onerror = function () {
+        runtime.isSpeaking = false;
+        clearWordHighlights();
+        if (btnLabel) btnLabel.textContent = `Dictar frase`;
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakCurrentPhrase() {
+      if (runtime.isSpeaking) {
+        stopSpeaking();
+        return;
+      }
+      const phrase = getActivePhrase();
+      if (!phrase.en) return;
+
+      if (appState.shadowMode === `simultaneous`) {
+        speakText(phrase.en);
+        startRecording();
+      } else {
+        speakText(phrase.en);
+      }
+    }
+
+    function speakSingleWord(wordText, tokenIndex) {
+      const clean = String(wordText || ``).replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9']+$/g, ``);
+      if (!clean) return;
+      highlightWordIndex(tokenIndex);
+      speakText(clean, { singleWord: true, rate: Math.max(0.7, appState.rate - 0.1) });
+    }
+
+    function speakMissedWords() {
+      if (!runtime.lastEvaluation) return;
+      const toPractice = runtime.lastEvaluation.words
+        .filter((w) => w.status === `miss` || w.status === `warn`)
+        .map((w) => w.display.replace(/[^a-zA-Z0-9']/g, ``))
+        .filter(Boolean);
+      if (!toPractice.length) return;
+      speakText(toPractice.join(`. `), { singleWord: true, rate: 0.78 });
+    }
+
+    function runGuidedEcho() {
+      const phrase = getActivePhrase();
+      if (!phrase.en) return;
+      const banner = document.getElementById(`cadence-banner`);
+      const bannerText = document.getElementById(`cadence-text`);
+      if (banner && bannerText) {
+        banner.hidden = false;
+        bannerText.textContent = `Escucha la frase modelo; el micrófono se activará al terminar…`;
+      }
+      speakText(phrase.en, {
+        onEnd: function () {
+          startRecording();
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. SPEECH RECOGNITION (STT)
+    // =========================================================================
+    function initSpeechRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        runtime.recognitionSupported = false;
+        showSpeechNotice(
+          `Reconocimiento de voz no disponible en este navegador`,
+          `Este entorno no expone SpeechRecognition (común en Firefox o vistas embebidas sin micrófono). Puedes usar Chrome/Edge en GitHub Pages o probar ahora con «Simular repetición» y la caja editable.`
+        );
+        return;
+      }
+
+      runtime.recognitionSupported = true;
+      const rec = new SpeechRec();
+      rec.lang = `en-US`;
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.maxAlternatives = 1;
+
+      rec.onstart = function () {
+        runtime.isRecording = true;
+        runtime.lastSpeechError = ``;
+        hideSpeechNotice();
+        updateRecordButtonUI();
+        const banner = document.getElementById(`cadence-banner`);
+        const bannerText = document.getElementById(`cadence-text`);
+        if (banner && bannerText) {
+          banner.hidden = false;
+          bannerText.textContent = `Micrófono activo: repite la frase en inglés con calma…`;
+        }
+      };
+
+      rec.onresult = function (event) {
+        let interim = ``;
+        let finalText = ``;
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const t = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalText += ` ` + t;
+          } else {
+            interim += ` ` + t;
+          }
+        }
+        const liveText = (finalText || interim).trim();
+        const recEl = document.getElementById(`recognized-text`);
+        if (recEl && liveText) {
+          recEl.textContent = liveText;
+        }
+        const inputEl = document.getElementById(`input-manual-transcript`);
+        if (inputEl && liveText) {
+          inputEl.value = liveText;
+        }
+        if (finalText.trim()) {
+          applyEvaluation(finalText.trim());
+        }
+      };
+
+      rec.onerror = function (event) {
+        runtime.isRecording = false;
+        runtime.lastSpeechError = event.error || `unknown`;
+        updateRecordButtonUI();
+        const banner = document.getElementById(`cadence-banner`);
+        if (banner) banner.hidden = true;
+
+        if (event.error === `not-allowed` || event.error === `service-not-allowed`) {
+          showSpeechNotice(
+            `Permiso de micrófono bloqueado`,
+            `Tu navegador o el contenedor bloqueó el acceso al micrófono. Habilítalo en los permisos del sitio o usa el modo de simulación y transcripción editable de abajo.`
+          );
+        } else if (event.error === `no-speech`) {
+          showSpeechNotice(
+            `No se detectó voz`,
+            `No captamos audio en inglés. Acércate al micrófono, pulsa «Repetir en voz alta» y habla justo después.`
+          );
+        } else {
+          showSpeechNotice(
+            `No se pudo completar la captura (${event.error})`,
+            `Si estás en vista previa sin conexión o micrófono, usa «Simular repetición» para ver el feedback palabra por palabra.`
+          );
+        }
+      };
+
+      rec.onend = function () {
+        runtime.isRecording = false;
+        updateRecordButtonUI();
+        const banner = document.getElementById(`cadence-banner`);
+        if (banner) banner.hidden = true;
+      };
+
+      runtime.recognition = rec;
+    }
+
+    function startRecording() {
+      ensureTimerStarted();
+      if (!runtime.recognitionSupported || !runtime.recognition) {
+        showSpeechNotice(
+          `Micrófono no compatible aquí`,
+          `Usa Chrome o Edge con micrófono activo (por ejemplo al alojar este archivo en GitHub Pages) o prueba ahora el análisis con «Simular repetición».`
+        );
+        return;
+      }
+      if (runtime.isRecording) return;
+      try {
+        runtime.recognition.start();
+      } catch (err) {
+        // Ignore double-start race
+      }
+    }
+
+    function stopRecording() {
+      if (runtime.recognition && runtime.isRecording) {
+        try {
+          runtime.recognition.stop();
+        } catch (err) {
+          // Ignore
+        }
+      }
+      runtime.isRecording = false;
+      updateRecordButtonUI();
+    }
+
+    function toggleRecording() {
+      if (runtime.isRecording) {
+        stopRecording();
+      } else {
+        if (runtime.isSpeaking && appState.shadowMode !== `simultaneous`) {
+          stopSpeaking();
+        }
+        startRecording();
+      }
+    }
+
+    function updateRecordButtonUI() {
+      const btn = document.getElementById(`btn-record`);
+      const label = document.getElementById(`btn-record-label`);
+      if (!btn || !label) return;
+      btn.setAttribute(`data-recording`, runtime.isRecording ? `true` : `false`);
+      label.textContent = runtime.isRecording ? `Detener micrófono` : `Repetir en voz alta`;
+    }
+
+    function showSpeechNotice(title, body) {
+      const box = document.getElementById(`speech-notice`);
+      const titleEl = document.getElementById(`speech-notice-title`);
+      const bodyEl = document.getElementById(`speech-notice-body`);
+      if (!box || !titleEl || !bodyEl) return;
+      titleEl.textContent = title;
+      bodyEl.textContent = body;
+      box.hidden = false;
+    }
+
+    function hideSpeechNotice() {
+      const box = document.getElementById(`speech-notice`);
+      if (box) box.hidden = true;
+    }
+
+    // =========================================================================
+    // 7. EVALUATION, ATTEMPT LOG & DAILY 10-MINUTE TRACKER
+    // =========================================================================
+    function applyEvaluation(spokenText) {
+      const phrase = getActivePhrase();
+      if (!phrase.en) return;
+
+      ensureTimerStarted();
+      const result = evaluateWordByWord(phrase.en, spokenText);
+      runtime.lastEvaluation = result;
+
+      // Credit ~20 seconds of active oral practice per evaluated attempt if timer isn't adding fast enough
+      const today = getTodayIso();
+      appState.dailySecondsByDate[today] = (appState.dailySecondsByDate[today] || 0) + 12;
+
+      const key = getPhraseKey(appState.activePackId, appState.activePhraseIndex);
+      if (result.score >= 85) {
+        appState.masteredPhraseKeys[key] = true;
+      }
+
+      const pack = getActivePack();
+      appState.attempts.unshift({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        timestamp: new Date().toLocaleTimeString(`es-419`, { hour: `2-digit`, minute: `2-digit` }),
+        packTitle: pack.title,
+        phrase: phrase.en,
+        heard: spokenText,
+        score: result.score,
+        okCount: result.okCount,
+        total: result.total
+      });
+      if (appState.attempts.length > 30) appState.attempts.length = 30;
+
+      renderPhraseStage();
+      renderFeedbackPanel();
+      renderKpis();
+      renderWeeklyChart();
+      renderHistoryTable();
+      renderPhraseQueue();
+      persistState();
+    }
+
+    function evaluateManualTranscript() {
+      const input = document.getElementById(`input-manual-transcript`);
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) {
+        showSpeechNotice(`Falta texto para evaluar`, `Escribe o dicta algunas palabras en inglés en la caja editable antes de evaluar.`);
+        return;
+      }
+      hideSpeechNotice();
+      applyEvaluation(val);
+    }
+
+    function simulateSpeechAttempt() {
+      const phrase = getActivePhrase();
+      if (!phrase.en) return;
+      const tokens = tokenizeDisplay(phrase.en);
+      // Create a realistic learner attempt: ~75-85% accurate with 1-2 realistic slips (dropped -s/-ed or swapped word)
+      const simulated = [];
+      tokens.forEach((tok, idx) => {
+        const clean = tok.replace(/[.,?!]/g, ``);
+        if (idx === Math.floor(tokens.length / 2) && tokens.length > 4) {
+          // Drop ending 's' or 'ed' if present, or drop a short word
+          if (/s$/i.test(clean) && clean.length > 3) {
+            simulated.push(clean.slice(0, -1));
+          } else if (/ed$/i.test(clean) && clean.length > 4) {
+            simulated.push(clean.slice(0, -2));
+          } else {
+            // skip once to test alignment
+          }
+        } else if (idx === tokens.length - 1 && /s$/i.test(clean) && clean.length > 3) {
+          simulated.push(clean.slice(0, -1));
+        } else {
+          simulated.push(clean);
+        }
+      });
+      const text = simulated.join(` `);
+      const input = document.getElementById(`input-manual-transcript`);
+      if (input) input.value = text;
+      hideSpeechNotice();
+      applyEvaluation(text);
+    }
+
+    // =========================================================================
+    // 8. 10-MINUTE DAILY TIMER
+    // =========================================================================
+    function ensureTimerStarted() {
+      if (!runtime.timerRunning) {
+        startSessionTimer();
+      }
+    }
+
+    function startSessionTimer() {
+      if (runtime.timerRunning) return;
+      runtime.timerRunning = true;
+      updateTimerButtonUI();
+      runtime.timerIntervalId = setInterval(function () {
+        const today = getTodayIso();
+        appState.dailySecondsByDate[today] = (appState.dailySecondsByDate[today] || 0) + 1;
+        renderKpis();
+        if (appState.dailySecondsByDate[today] % 15 === 0) {
+          renderWeeklyChart();
+          persistState();
+        }
+      }, 1000);
+    }
+
+    function stopSessionTimer() {
+      if (!runtime.timerRunning) return;
+      runtime.timerRunning = false;
+      if (runtime.timerIntervalId) {
+        clearInterval(runtime.timerIntervalId);
+        runtime.timerIntervalId = null;
+      }
+      updateTimerButtonUI();
+      renderWeeklyChart();
+      persistState();
+    }
+
+    function toggleSessionTimer() {
+      if (runtime.timerRunning) {
+        stopSessionTimer();
+      } else {
+        startSessionTimer();
+      }
+    }
+
+    function updateTimerButtonUI() {
+      const label = document.getElementById(`timer-btn-label`);
+      if (!label) return;
+      label.textContent = runtime.timerRunning ? `Pausar reloj activo` : `Iniciar reloj de 10 min`;
+    }
+
+    // =========================================================================
+    // 9. AI TEXT GENERATOR (Autonomous Local + Browser AI + Custom API)
+    // =========================================================================
+    function toggleExternalAiFields(provider) {
+      const box = document.getElementById(`external-ai-fields`);
+      if (!box) return;
+      box.hidden = provider !== `custom_api`;
+    }
+
+    function showAiStatus(title, msg, tone) {
+      const box = document.getElementById(`ai-status-callout`);
+      const tEl = document.getElementById(`ai-status-title`);
+      const mEl = document.getElementById(`ai-status-msg`);
+      if (!box || !tEl || !mEl) return;
+      box.setAttribute(`data-tone`, tone || `info`);
+      tEl.textContent = title;
+      mEl.textContent = msg;
+      box.hidden = false;
+    }
+
+    function buildLocalAiPhrases(topic, level, count, focus) {
+      const topicBank = (AI_CORPUS[topic] && AI_CORPUS[topic][level]) || AI_CORPUS.daily.B1;
+      const boosters = FOCUS_BOOSTERS[focus] || FOCUS_BOOSTERS.mixed;
+      const pool = [...topicBank, ...boosters];
+
+      // Add complementary level-appropriate sentences from neighboring topics if count > pool.length
+      if (count > pool.length) {
+        Object.keys(AI_CORPUS).forEach((k) => {
+          if (k !== topic && AI_CORPUS[k][level]) {
+            pool.push(...AI_CORPUS[k][level]);
+          }
+        });
+      }
+
+      // Deterministic-feeling fresh shuffle
+      const shuffled = pool.slice().sort(() => Math.random() - 0.5);
+      return shuffled.slice(0, count);
+    }
+
+    function parseLinesToPhrases(rawText) {
+      const cleaned = String(rawText || ``).replace(/\r/g, ``).trim();
+      if (!cleaned) return [];
+      const lines = cleaned.includes(`\n`)
+        ? cleaned.split(/\n+/)
+        : cleaned.split(/(?<=[.!?])\s+/);
+      return lines
+        .map((line) => line.replace(/^\d+[.)]\s*/, ``).trim())
+        .filter((line) => line.length >= 6)
+        .slice(0, 16)
+        .map((en) => ({
+          en,
+          es: `Frase personalizada cargada en tu sesión.`,
+          tip: `Toca cualquier palabra aislada si necesitas revisar su pronunciación.`
+        }));
+    }
+
+    async function generateAiSession() {
+      const topicSel = document.getElementById(`ai-topic`);
+      const levelSel = document.getElementById(`ai-level`);
+      const durSel = document.getElementById(`ai-duration`);
+      const focusSel = document.getElementById(`ai-focus`);
+      const providerSel = document.getElementById(`ai-provider`);
+      const btn = document.getElementById(`btn-generate-ai`);
+      const btnLabel = document.getElementById(`btn-generate-ai-label`);
+
+      const topic = topicSel ? topicSel.value : `daily`;
+      const level = levelSel ? levelSel.value : `B1`;
+      const count = durSel ? parseInt(durSel.value, 10) : 12;
+      const focus = focusSel ? focusSel.value : `mixed`;
+      const provider = providerSel ? providerSel.value : `local`;
+
+      const topicNames = {
+        daily: `Vida cotidiana`,
+        work: `Trabajo remoto`,
+        travel: `Viajes`,
+        wellness: `Salud y hábitos`,
+        tech: `Tecnología`
+      };
+
+      if (btn) btn.disabled = true;
+      if (btnLabel) btnLabel.textContent = `Generando frases…`;
+
+      let phrases = [];
+      let sourceNote = `Motor integrado`;
+
+      try {
+        if (provider === `browser`) {
+          const lm = window.LanguageModel || (window.ai && window.ai.languageModel);
+          if (lm && typeof lm.create === `function`) {
+            const session = await lm.create({
+              systemPrompt: `You create short, natural English sentences for shadowing pronunciation practice.`
+            });
+            const prompt = `Generate exactly ${count} short, natural English sentences on the topic "${topicNames[topic]}" at CEFR level ${level} focusing on "${focus}". Return ONLY one sentence per line, no numbering.`;
+            const output = await session.prompt(prompt);
+            phrases = parseLinesToPhrases(output);
+            sourceNote = `IA nativa del navegador`;
+          } else {
+            showAiStatus(
+              `IA nativa no detectada en este navegador`,
+              `Se usó el motor inteligente integrado como respaldo para generar tus ${count} frases sin interrupciones.`,
+              `info`
+            );
+          }
+        } else if (provider === `custom_api`) {
+          const endpointInput = document.getElementById(`ai-endpoint`);
+          const modelInput = document.getElementById(`ai-model`);
+          const keyInput = document.getElementById(`ai-apikey`);
+          const rawEndpoint = endpointInput ? endpointInput.value.trim() : ``;
+          const modelName = modelInput ? modelInput.value.trim() : `gpt-4o-mini`;
+          const apiKey = keyInput ? keyInput.value.trim() : ``;
+
+          if (!rawEndpoint) {
+            showAiStatus(`Falta el endpoint de IA`, `Escribe la URL de tu endpoint compatible con OpenAI o cambia al motor integrado.`, `alert`);
+          } else {
+            const fullUrl = /^https?:\/\//i.test(rawEndpoint) ? rawEndpoint : `https://${rawEndpoint}`;
+            const headers = { 'Content-Type': `application/json` };
+            if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
+            const res = await fetch(fullUrl, {
+              method: `POST`,
+              headers,
+              body: JSON.stringify({
+                model: modelName,
+                temperature: 0.8,
+                messages: [
+                  {
+                    role: `system`,
+                    content: `Generate short natural English sentences for shadowing practice. Return JSON array of objects with keys: en, es, tip (es and tip in Latin American Spanish).`
+                  },
+                  {
+                    role: `user`,
+                    content: `Topic: ${topicNames[topic]}. CEFR: ${level}. Pronunciation focus: ${focus}. Count: ${count}.`
+                  }
+                ]
+              })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const content = data && data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : ``;
+            const jsonMatch = content.match(/\[[\s\S]*\]/);
+            if (jsonMatch) {
+              const parsed = JSON.parse(jsonMatch[0]);
+              if (Array.isArray(parsed)) {
+                phrases = parsed.filter((x) => x && x.en).map((x) => ({
+                  en: String(x.en).trim(),
+                  es: String(x.es || `Traducción generada por IA.`).trim(),
+                  tip: String(x.tip || `Practica ritmo y enlace natural.`).trim()
+                }));
+              }
+            }
+            if (!phrases.length) phrases = parseLinesToPhrases(content);
+            sourceNote = `API externa (${modelName})`;
+          }
+        }
+      } catch (err) {
+        showAiStatus(
+          `No se pudo consultar el modelo externo`,
+          `Detalle: ${err.message || `error de red o CORS`}. Se generó la sesión con el motor integrado para que puedas practicar igual.`,
+          `info`
+        );
+      }
+
+      if (!phrases.length) {
+        phrases = buildLocalAiPhrases(topic, level, count, focus);
+      }
+
+      const estMins = Math.max(2, Math.round(phrases.length * 0.8));
+      const newPack = {
+        id: `ai-${Date.now()}`,
+        title: `IA · ${topicNames[topic]} (${level})`,
+        subtitle: `${sourceNote} · ${phrases.length} frases · ~${estMins} min`,
+        level,
+        phrases
+      };
+
+      appState.packs.unshift(newPack);
+      if (appState.packs.length > 14) appState.packs.length = 14;
+      appState.activePackId = newPack.id;
+      appState.activePhraseIndex = 0;
+      runtime.lastEvaluation = null;
+
+      if (provider === `local`) {
+        showAiStatus(
+          `Sesión generada (${phrases.length} frases)`,
+          `Bloque listo en el estudio para ~${estMins} minutos de shadowing continuo. Pulsa «Dictar frase» para comenzar.`,
+          `ok`
+        );
+      }
+
+      if (btn) btn.disabled = false;
+      if (btnLabel) btnLabel.textContent = `Generar sesión de shadowing`;
+
+      renderAll();
+      persistState();
+    }
+
+    function loadCustomPack() {
+      const nameEl = document.getElementById(`custom-pack-name`);
+      const textEl = document.getElementById(`custom-text-input`);
+      if (!textEl) return;
+      const phrases = parseLinesToPhrases(textEl.value);
+      if (!phrases.length) {
+        showSpeechNotice(`Texto vacío`, `Pega al menos una oración en inglés de 6 caracteres o más.`);
+        return;
+      }
+      const title = (nameEl && nameEl.value.trim()) || `Texto personalizado`;
+      const newPack = {
+        id: `custom-${Date.now()}`,
+        title,
+        subtitle: `Texto propio · ${phrases.length} frases`,
+        level: `Libre`,
+        phrases
+      };
+      appState.packs.unshift(newPack);
+      appState.activePackId = newPack.id;
+      appState.activePhraseIndex = 0;
+      runtime.lastEvaluation = null;
+      hideSpeechNotice();
+      renderAll();
+      persistState();
+    }
+
+    // =========================================================================
+    // 10. NAVIGATION, CONTROLS & RENDERING
+    // =========================================================================
+    function selectPack(packId) {
+      stopSpeaking();
+      stopRecording();
+      appState.activePackId = packId;
+      appState.activePhraseIndex = 0;
+      runtime.lastEvaluation = null;
+      renderAll();
+      persistState();
+    }
+
+    function selectPhrase(index) {
+      stopSpeaking();
+      stopRecording();
+      appState.activePhraseIndex = index;
+      runtime.lastEvaluation = null;
+      const manual = document.getElementById(`input-manual-transcript`);
+      if (manual) manual.value = ``;
+      renderAll();
+      persistState();
+    }
+
+    function prevPhrase() {
+      const pack = getActivePack();
+      if (!pack.phrases.length) return;
+      const nextIdx = appState.activePhraseIndex > 0 ? appState.activePhraseIndex - 1 : pack.phrases.length - 1;
+      selectPhrase(nextIdx);
+    }
+
+    function nextPhrase() {
+      const pack = getActivePack();
+      if (!pack.phrases.length) return;
+      const nextIdx = (appState.activePhraseIndex + 1) % pack.phrases.length;
+      selectPhrase(nextIdx);
+    }
+
+    function onVoiceChange(uri) {
+      appState.voiceUri = uri;
+      persistState();
+    }
+
+    function onRateChange(val) {
+      appState.rate = parseFloat(val) || 0.9;
+      persistState();
+    }
+
+    function onShadowModeChange(val) {
+      appState.shadowMode = val === `simultaneous` ? `simultaneous` : `echo`;
+      persistState();
+    }
+
+    function toggleTranslation(checked) {
+      appState.showTranslation = Boolean(checked);
+      renderPhraseStage();
+      persistState();
+    }
+
+    function toggleRetryFilter() {
+      appState.retryFilterOnly = !appState.retryFilterOnly;
+      const btn = document.getElementById(`btn-filter-retry`);
+      if (btn) {
+        btn.textContent = appState.retryFilterOnly ? `Ver todos` : `Solo < 85%`;
+      }
+      renderHistoryTable();
+    }
+
+    function switchRightTab(tab) {
+      const tabs = [`packs`, `ai`, `custom`];
+      tabs.forEach((t) => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const panel = document.getElementById(`tab-panel-${t}`);
+        const active = t === tab;
+        if (btn) btn.setAttribute(`aria-selected`, active ? `true` : `false`);
+        if (panel) panel.hidden = !active;
+      });
+    }
+
+    function handleResetProgress(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmar reinicio`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Reiniciar`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Reiniciar`;
+      stopSpeaking();
+      stopRecording();
+      stopSessionTimer();
+      appState.dailySecondsByDate = {};
+      appState.attempts = [];
+      appState.masteredPhraseKeys = {};
+      runtime.lastEvaluation = null;
+      renderAll();
+      persistState();
+    }
+
+    function exportProgress() {
+      const rows = [`Fecha,Bloque,Frase,Transcripcion,Precision(%),Aciertos,Total`];
+      const today = getTodayIso();
+      appState.attempts.forEach((a) => {
+        const clean = (s) => `"${String(s || ``).replace(/"/g, `""`)}"`;
+        rows.push([today, clean(a.packTitle), clean(a.phrase), clean(a.heard), a.score, a.okCount, a.total].join(`,`));
+      });
+      const csv = rows.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `shadowing-progreso-${today}.csv`
+        });
+        return;
+      }
+      const blob = new Blob([csv], { type: `text/csv;charset=utf-8;` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = `shadowing-progreso-${today}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // 11. DOM RENDER FUNCTIONS
+    // =========================================================================
+    function formatMmSs(totalSec) {
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${mins}:${String(secs).padStart(2, `0`)}`;
+    }
+
+    function renderKpis() {
+      const today = getTodayIso();
+      const todaySec = appState.dailySecondsByDate[today] || 0;
+      const goalSec = 600;
+      const maxScaleSec = 900; // 15 min top of reference band
+
+      const minValEl = document.getElementById(`kpi-minutes-value`);
+      const meterFill = document.getElementById(`daily-meter-fill`);
+      const goalChip = document.getElementById(`chip-daily-goal`);
+      const minCard = document.getElementById(`kpi-card-minutes`);
+
+      if (minValEl) minValEl.textContent = `${formatMmSs(todaySec)} / 10:00`;
+      if (meterFill) {
+        const pct = Math.min(100, Math.round((todaySec / maxScaleSec) * 100));
+        meterFill.style.width = `${pct}%`;
+        meterFill.setAttribute(`data-reached`, todaySec >= goalSec ? `true` : `false`);
+      }
+      if (goalChip && minCard) {
+        if (todaySec >= goalSec) {
+          goalChip.textContent = `Meta cumplida`;
+          goalChip.setAttribute(`data-status`, `ok`);
+          minCard.setAttribute(`data-status`, `ok`);
+        } else if (todaySec > 0) {
+          goalChip.textContent = `En curso`;
+          goalChip.setAttribute(`data-status`, `info`);
+          minCard.setAttribute(`data-status`, `info`);
+        } else {
+          goalChip.textContent = `Meta: 10 min`;
+          goalChip.setAttribute(`data-status`, `info`);
+          minCard.setAttribute(`data-status`, `info`);
+        }
+      }
+
+      // Accuracy KPI
+      const accCard = document.getElementById(`kpi-card-accuracy`);
+      const accChip = document.getElementById(`chip-accuracy`);
+      const accVal = document.getElementById(`kpi-accuracy-value`);
+      const accCap = document.getElementById(`kpi-accuracy-caption`);
+
+      if (appState.attempts.length === 0) {
+        if (accVal) accVal.textContent = `—`;
+        if (accChip) { accChip.textContent = `Sin intentos`; accChip.setAttribute(`data-status`, `info`); }
+        if (accCard) accCard.setAttribute(`data-status`, `info`);
+        if (accCap) {
+          accCap.textContent = `Dicta una frase y repítela para medir tu exactitud.`;
+          accCap.removeAttribute(`data-tone`);
+        }
+      } else {
+        const avg = Math.round(appState.attempts.reduce((sum, a) => sum + a.score, 0) / appState.attempts.length);
+        if (accVal) accVal.textContent = `${avg}%`;
+        if (avg >= 85) {
+          if (accChip) { accChip.textContent = `Alta claridad`; accChip.setAttribute(`data-status`, `ok`); }
+          if (accCard) accCard.setAttribute(`data-status`, `ok`);
+          if (accCap) { accCap.textContent = `Promedio de ${appState.attempts.length} intentos en rango óptimo.`; accCap.setAttribute(`data-tone`, `ok`); }
+        } else if (avg >= 65) {
+          if (accChip) { accChip.textContent = `En progreso`; accChip.setAttribute(`data-status`, `warn`); }
+          if (accCard) accCard.setAttribute(`data-status`, `warn`);
+          if (accCap) { accCap.textContent = `Reduce la velocidad a 0.75× en frases difíciles.`; accCap.removeAttribute(`data-tone`); }
+        } else {
+          if (accChip) { accChip.textContent = `Por reforzar`; accChip.setAttribute(`data-status`, `alert`); }
+          if (accCard) accCard.setAttribute(`data-status`, `alert`);
+          if (accCap) { accCap.textContent = `Repasa las palabras marcadas en rojo antes de repetir.`; accCap.setAttribute(`data-tone`, `alert`); }
+        }
+      }
+
+      // Phrases practiced KPI
+      const phrVal = document.getElementById(`kpi-phrases-value`);
+      const phrCap = document.getElementById(`kpi-phrases-caption`);
+      const phrCard = document.getElementById(`kpi-card-phrases`);
+      const masteredCount = Object.keys(appState.masteredPhraseKeys).length;
+      if (phrVal) phrVal.textContent = String(appState.attempts.length);
+      if (phrCap) phrCap.textContent = `${masteredCount} frases dominadas (≥ 85% de coincidencia).`;
+      if (phrCard) phrCard.setAttribute(`data-status`, masteredCount > 0 ? `ok` : `info`);
+    }
+
+    function renderPhraseStage() {
+      const pack = getActivePack();
+      const phrase = getActivePhrase();
+      const titleEl = document.getElementById(`active-pack-title`);
+      const metaEl = document.getElementById(`active-pack-meta`);
+      const counterEl = document.getElementById(`phrase-counter`);
+      const wordsEl = document.getElementById(`phrase-words`);
+      const transEl = document.getElementById(`phrase-translation`);
+      const tipEl = document.getElementById(`phrase-tip`);
+      const chkEl = document.getElementById(`chk-show-translation`);
+
+      if (titleEl) titleEl.textContent = pack.title;
+      if (metaEl) metaEl.textContent = pack.subtitle;
+      if (counterEl) counterEl.textContent = `${appState.activePhraseIndex + 1} / ${pack.phrases.length}`;
+      if (chkEl) chkEl.checked = appState.showTranslation;
+      if (transEl) {
+        transEl.textContent = `Guía: ${phrase.es || `—`}`;
+        transEl.hidden = !appState.showTranslation;
+      }
+      if (tipEl) tipEl.textContent = `Consejo: ${phrase.tip || `Mantén un ritmo parejo.`}`;
+
+      if (!wordsEl) return;
+      wordsEl.innerHTML = ``;
+      const tokens = tokenizeDisplay(phrase.en);
+      const evalWords = runtime.lastEvaluation && runtime.lastEvaluation.targetText === phrase.en
+        ? runtime.lastEvaluation.words
+        : null;
+
+      tokens.forEach((word, idx) => {
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `word-token`;
+        btn.onclick = function () {
+          speakSingleWord(word, idx);
+        };
+
+        const mainSpan = document.createElement(`span`);
+        mainSpan.textContent = word;
+        btn.appendChild(mainSpan);
+
+        if (evalWords && evalWords[idx]) {
+          const ev = evalWords[idx];
+          btn.setAttribute(`data-eval`, ev.status);
+          if (ev.status !== `ok`) {
+            const sub = document.createElement(`span`);
+            sub.className = `word-sub`;
+            sub.textContent = ev.heard ? `«${ev.heard}»` : `omitida`;
+            btn.appendChild(sub);
+          }
+        }
+        wordsEl.appendChild(btn);
+      });
+    }
+
+    function renderFeedbackPanel() {
+      const card = document.getElementById(`feedback-card`);
+      const headline = document.getElementById(`feedback-headline`);
+      const recEl = document.getElementById(`recognized-text`);
+      const breakdownEl = document.getElementById(`word-breakdown`);
+      const drillBtn = document.getElementById(`btn-drill-missed`);
+
+      if (!card || !headline || !recEl || !breakdownEl) return;
+
+      const ev = runtime.lastEvaluation;
+      if (!ev) {
+        card.setAttribute(`data-status`, `info`);
+        headline.textContent = `Listo para evaluar tu primera frase`;
+        recEl.textContent = `Aún no has grabado esta frase. Pulsa «Dictar frase» y luego «Repetir en voz alta».`;
+        breakdownEl.innerHTML = ``;
+        if (drillBtn) drillBtn.disabled = true;
+        return;
+      }
+
+      if (ev.score >= 85) {
+        card.setAttribute(`data-status`, `ok`);
+        headline.textContent = `${ev.score}% · Pronunciación clara (${ev.okCount}/${ev.total} palabras)`;
+      } else if (ev.score >= 60) {
+        card.setAttribute(`data-status`, `warn`);
+        headline.textContent = `${ev.score}% · Buen avance (${ev.okCount} exactas, ${ev.warnCount + ev.missCount} por pulir)`;
+      } else {
+        card.setAttribute(`data-status`, `alert`);
+        headline.textContent = `${ev.score}% · Repite más lento (${ev.missCount} omitidas o distintas)`;
+      }
+
+      const extraNote = ev.extraSpoken.length
+        ? ` · Palabras extra detectadas: ${ev.extraSpoken.join(`, `)}`
+        : ``;
+      recEl.textContent = `«${ev.spokenText}»${extraNote}`;
+
+      if (drillBtn) {
+        drillBtn.disabled = ev.warnCount + ev.missCount === 0;
+      }
+
+      breakdownEl.innerHTML = ``;
+      ev.words.forEach((w) => {
+        const box = document.createElement(`div`);
+        box.className = `word-detail`;
+        box.setAttribute(`data-eval`, w.status);
+
+        const head = document.createElement(`div`);
+        head.className = `word-detail-head`;
+        const wSpan = document.createElement(`span`);
+        wSpan.textContent = w.display;
+        const badge = document.createElement(`span`);
+        badge.className = `chip`;
+        badge.setAttribute(`data-status`, w.status === `ok` ? `ok` : w.status === `warn` ? `warn` : `alert`);
+        badge.textContent = w.status === `ok` ? `Bien` : w.status === `warn` ? `Casi` : `Revisar`;
+
+        head.appendChild(wSpan);
+        head.appendChild(badge);
+
+        const note = document.createElement(`span`);
+        note.className = `word-detail-note`;
+        note.textContent = w.note;
+
+        box.appendChild(head);
+        box.appendChild(note);
+        breakdownEl.appendChild(box);
+      });
+    }
+
+    function renderPackList() {
+      const list = document.getElementById(`pack-list`);
+      if (!list) return;
+      list.innerHTML = ``;
+      appState.packs.forEach((pack) => {
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `pack-item`;
+        btn.setAttribute(`data-active`, pack.id === appState.activePackId ? `true` : `false`);
+        btn.onclick = function () { selectPack(pack.id); };
+
+        const top = document.createElement(`div`);
+        top.className = `pack-item-top`;
+
+        const h = document.createElement(`p`);
+        h.className = `pack-title`;
+        h.textContent = pack.title;
+
+        const chip = document.createElement(`span`);
+        chip.className = `chip`;
+        chip.setAttribute(`data-status`, `info`);
+        chip.textContent = `${pack.phrases.length} frases`;
+
+        top.appendChild(h);
+        top.appendChild(chip);
+
+        const sub = document.createElement(`p`);
+        sub.className = `pack-desc`;
+        sub.textContent = pack.subtitle;
+
+        btn.appendChild(top);
+        btn.appendChild(sub);
+        list.appendChild(btn);
+      });
+    }
+
+    function renderPhraseQueue() {
+      const pack = getActivePack();
+      const queue = document.getElementById(`phrase-queue`);
+      const progChip = document.getElementById(`queue-progress-chip`);
+      if (!queue) return;
+
+      let masteredInPack = 0;
+      queue.innerHTML = ``;
+      pack.phrases.forEach((p, idx) => {
+        const mastered = Boolean(appState.masteredPhraseKeys[getPhraseKey(pack.id, idx)]);
+        if (mastered) masteredInPack++;
+
+        const row = document.createElement(`button`);
+        row.type = `button`;
+        row.className = `queue-row`;
+        row.setAttribute(`data-active`, idx === appState.activePhraseIndex ? `true` : `false`);
+        row.onclick = function () { selectPhrase(idx); };
+
+        const txt = document.createElement(`span`);
+        txt.className = `queue-text`;
+        txt.textContent = `${idx + 1}. ${p.en}`;
+
+        const badge = document.createElement(`span`);
+        badge.className = `chip`;
+        if (mastered) {
+          badge.setAttribute(`data-status`, `ok`);
+          badge.textContent = `Dominada`;
+        } else if (idx === appState.activePhraseIndex) {
+          badge.setAttribute(`data-status`, `info`);
+          badge.textContent = `Activa`;
+        } else {
+          badge.setAttribute(`data-status`, `info`);
+          badge.textContent = `Pendiente`;
+        }
+
+        row.appendChild(txt);
+        row.appendChild(badge);
+        queue.appendChild(row);
+      });
+
+      if (progChip) {
+        progChip.textContent = `${masteredInPack} / ${pack.phrases.length} dominadas`;
+        progChip.setAttribute(`data-status`, masteredInPack === pack.phrases.length ? `ok` : `info`);
+      }
+    }
+
+    function renderWeeklyChart() {
+      const svg = document.getElementById(`weekly-chart`);
+      if (!svg) return;
+
+      // Build last 7 days ending today (zero-filled if no prior data — never invented)
+      const days = [];
+      const now = new Date();
+      for (let offset = 6; offset >= 0; offset--) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - offset);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, `0`);
+        const day = String(d.getDate()).padStart(2, `0`);
+        const iso = `${y}-${m}-${day}`;
+        const sec = appState.dailySecondsByDate[iso] || 0;
+        days.push({
+          label: offset === 0 ? `Hoy` : DAY_LABELS_ES[d.getDay()],
+          minutes: +(sec / 60).toFixed(1),
+          isToday: offset === 0
+        });
+      }
+
+      const maxMin = Math.max(16, ...days.map((d) => Math.ceil(d.minutes + 2)));
+      const padL = 38;
+      const padR = 16;
+      const padT = 18;
+      const padB = 30;
+      const w = 520 - padL - padR;
+      const h = 210 - padT - padB;
+      const yOf = (min) => padT + h - (min / maxMin) * h;
+
+      const y10 = yOf(10);
+      const y15 = yOf(15);
+      const y0 = yOf(0);
+      const y5 = yOf(5);
+
+      const barSlot = w / days.length;
+      const barW = Math.min(36, barSlot * 0.56);
+
+      let markup = ``;
+      // Target reference band (10 - 15 min)
+      markup += `<rect class="range-band" x="${padL}" y="${y15}" width="${w}" height="${Math.max(0, y10 - y15)}" />`;
+      markup += `<text x="${padL + w - 4}" y="${y15 + 13}" text-anchor="end" font-family="Figtree, sans-serif" font-size="11" font-weight="600" fill="var(--secondary)">Rango objetivo (10–15 min)</text>`;
+
+      // Horizontal gridlines (0, 5, 10, 15)
+      [0, 5, 10, 15].forEach((val) => {
+        const yy = yOf(val);
+        const isTarget = val === 10;
+        markup += `<line x1="${padL}" y1="${yy}" x2="${padL + w}" y2="${yy}" stroke="${isTarget ? `var(--outline)` : `var(--outline-variant)`}" stroke-width="1" ${isTarget ? `stroke-dasharray="4 4"` : ``} />`;
+        markup += `<text x="${padL - 8}" y="${yy + 4}" text-anchor="end" font-family="Figtree, sans-serif" font-size="11" fill="var(--on-surface-variant)">${val}m</text>`;
+      });
+
+      // Bars
+      days.forEach((d, idx) => {
+        const cx = padL + idx * barSlot + barSlot / 2;
+        const bx = cx - barW / 2;
+        const by = yOf(d.minutes);
+        const bh = Math.max(d.minutes > 0 ? 4 : 0, y0 - by);
+        const fill = d.minutes >= 10 ? `var(--tertiary)` : d.isToday ? `var(--primary)` : `var(--data-context)`;
+        markup += `<rect x="${bx}" y="${bh > 0 ? y0 - bh : y0}" width="${barW}" height="${bh}" rx="3" fill="${fill}" />`;
+        if (d.minutes > 0) {
+          markup += `<text x="${cx}" y="${Math.max(padT + 10, y0 - bh - 5)}" text-anchor="middle" font-family="Figtree, sans-serif" font-size="11" font-weight="700" fill="var(--on-surface)">${d.minutes}</text>`;
+        }
+        markup += `<text x="${cx}" y="${y0 + 18}" text-anchor="middle" font-family="Figtree, sans-serif" font-size="12" font-weight="${d.isToday ? `700` : `600`}" fill="${d.isToday ? `var(--primary)` : `var(--on-surface-variant)`}">${d.label}</text>`;
+      });
+
+      svg.innerHTML = markup;
+    }
+
+    function renderHistoryTable() {
+      const container = document.getElementById(`history-container`);
+      if (!container) return;
+
+      const items = appState.retryFilterOnly
+        ? appState.attempts.filter((a) => a.score < 85)
+        : appState.attempts;
+
+      if (!items.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            ${appState.retryFilterOnly
+              ? `No tienes frases por debajo del 85% en el filtro actual.`
+              : `Todavía no hay repeticiones registradas. Dicta una frase y repítela (o usa «Simular repetición») para ver tu evolución palabra por palabra.`}
+          </div>`;
+        return;
+      }
+
+      const wrap = document.createElement(`div`);
+      wrap.className = `table-wrap`;
+      const table = document.createElement(`table`);
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Hora</th>
+            <th>Frase</th>
+            <th>Precisión</th>
+            <th>Estado</th>
+          </tr>
+        </thead>`;
+      const tbody = document.createElement(`tbody`);
+
+      items.slice(0, 8).forEach((item) => {
+        const tr = document.createElement(`tr`);
+        const tdTime = document.createElement(`td`);
+        tdTime.textContent = item.timestamp;
+
+        const tdPhrase = document.createElement(`td`);
+        tdPhrase.textContent = item.phrase;
+
+        const tdScore = document.createElement(`td`);
+        tdScore.textContent = `${item.score}% (${item.okCount}/${item.total})`;
+
+        const tdStatus = document.createElement(`td`);
+        const chip = document.createElement(`span`);
+        chip.className = `chip`;
+        if (item.score >= 85) {
+          chip.setAttribute(`data-status`, `ok`);
+          chip.textContent = `Dominada`;
+        } else if (item.score >= 60) {
+          chip.setAttribute(`data-status`, `warn`);
+          chip.textContent = `Por pulir`;
+        } else {
+          chip.setAttribute(`data-status`, `alert`);
+          chip.textContent = `Repetir`;
+        }
+        tdStatus.appendChild(chip);
+
+        tr.appendChild(tdTime);
+        tr.appendChild(tdPhrase);
+        tr.appendChild(tdScore);
+        tr.appendChild(tdStatus);
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      container.innerHTML = ``;
+      container.appendChild(wrap);
+    }
+
+    function renderAll() {
+      const rateSel = document.getElementById(`select-rate`);
+      if (rateSel) rateSel.value = String(appState.rate);
+      const modeSel = document.getElementById(`select-mode`);
+      if (modeSel) modeSel.value = appState.shadowMode;
+
+      renderKpis();
+      renderPhraseStage();
+      renderFeedbackPanel();
+      renderPackList();
+      renderPhraseQueue();
+      renderWeeklyChart();
+      renderHistoryTable();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // 12. INITIALIZATION
+    // =========================================================================
+    async function initApp() {
+      await loadPersistedState();
+      populateVoices();
+      if (`speechSynthesis` in window && typeof window.speechSynthesis.onvoiceschanged !== `undefined`) {
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+      initSpeechRecognition();
+      renderAll();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
